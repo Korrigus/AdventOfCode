@@ -1,5 +1,6 @@
 from pathlib import Path
 from collections import Counter
+import time
 
 # Dict of values to use for comparing waypoints to each other
 program_values = dict((item, index) for index, item in enumerate('roygbv'))
@@ -58,6 +59,7 @@ def get_greedy_distance(program_string: str):
 
 
 if __name__ == "__main__":
+    start = time.perf_counter()
     print('=== Day 02 ===')
     script_dir = Path(__file__).resolve().parent
 
@@ -68,8 +70,14 @@ if __name__ == "__main__":
     print(f'\t=== PART 01 ===')
     distance = get_distance(program)
     print(f'\t\tTotal Distance: {distance}')
+    part1_end = time.perf_counter()
+    print(f'\t\tPart 01 Runtime: {part1_end - start:.4f} seconds')
     
     print(f'\t=== PART 02 ===')
     greedy_distance = get_greedy_distance(program)
     print(f'\t\tTotal Distance: {greedy_distance}')
+    part2_end = time.perf_counter()
+    print(f'\t\tPart 02 Runtime: {part2_end - part1_end:.4f} seconds')
+    
+    print(f'\tTotal Runtime: {part2_end - start:.4f} seconds')
 
