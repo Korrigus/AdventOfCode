@@ -1,8 +1,8 @@
-=== Day 03 ===
         === PART 01 ===
                 Total Squares: 411
-                Part 01 Runtime: 0.1634 seconds
+                Part 01 Runtime: 0.3453 seconds
         === PART 02 ===
+                Checked 32936190 squares
                 Total Squares: 2730
-                Part 02 Runtime: 20.9248 seconds
-        Total Runtime: 21.0882 seconds
+                Part 02 Runtime: 3.0955 seconds
+        Total Runtime: 3.4408 seconds
