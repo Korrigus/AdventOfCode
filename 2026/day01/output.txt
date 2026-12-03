@@ -1,0 +1,11 @@
+=== Day 01 ===
+        Highest Three:
+                818: 7
+                764: 6
+                203: 6
+                Multiplied: 126865256
+        Lowest Three:
+                244: 2
+                525: 1
+                179: 1
+                Multiplied: 22929900

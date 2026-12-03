@@ -61,7 +61,7 @@ if __name__ == "__main__":
     print('=== Day 02 ===')
     script_dir = Path(__file__).resolve().parent
 
-    print(f'\tUsing waypoint values: {program_values}')
+    # print(f'\tUsing waypoint values: {program_values}')
     # program = 'roygbvroygbvroygbv'
     program = read_file(f"{script_dir}/input.txt")
 

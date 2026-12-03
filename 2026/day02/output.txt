@@ -1,0 +1,11 @@
+=== Day 02 ===
+        === PART 01 ===
+                Total Distance: 3270
+        === PART 02 ===
+                Waypoints: [('v', 260), ('b', 187), ('y', 186), ('r', 160), ('o', 113)]
+                Farthest waypoint: r → r with distance 6
+                Farthest waypoint: r → v with distance 5
+                Farthest waypoint: v → b with distance 5
+                Farthest waypoint: b → y with distance 4
+                Farthest waypoint: y → o with distance 5
+                Total Distance: 5431
