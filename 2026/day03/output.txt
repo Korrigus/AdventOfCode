@@ -1,0 +1,3 @@
+=== Day 03 ===
+        === PART 01 ===
+                Total Squares: 411
