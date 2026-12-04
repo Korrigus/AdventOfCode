@@ -1,4 +1,9 @@
-=== Day 03 ===
+=== Day 04 ===
         === PART 01 ===
                 Total Instruction Length: 7862
-                Part 01 Runtime: 0.7983 seconds
+                Part 01 Runtime: 0.0112 seconds
+        === PART 02 ===
+                Instruction for combined Barcode: bvvrobrygyrvoorbgygvobvggvorvrbbrovrvorvrboyryrvyvbvvryggyrrvbvvrovvbgrooygobbrvvrrrogvggbgbyboggrybvoygroobrgogrvoybbvggoobvbroyvbygvrygvgvgvvo?vroyyrgyrvoorvvbobgrvrovrvvvobbbvvbyvvgbyryryvroovyvrbgoovgvvrbvrygbyyoyygvyvrvgoyvyvoyryvrgor?rvgoggbgrgovboyy?orbggborgyovybggygrrgbgbrgvgvyybyoyrgbvovogvvvbvvyrvbvbgyvooybobgvorvrbgvvogrrgbggbvvroyyyyrorovygggrygvgvvbvorvyrgory?vbbrbbgogbogrrogvgobooro?gbbgrygrbvgyryogoggyvoyyorvorvybgybgrgryorryorybggvvrgrrrbvyyvorrogoovggrrygyrbrrgbyobbrgbrybyrobygvvryggyvoyrggogovvyrgvbrrrgvyrobrorgrvggbvbbvyvrvgvbroyrvooryrovybbvyboryyogybrgybvovoggbyrrbrygvgbrggyobbrgyorrvrrgvgroorrgbgoovbbrrvrbvgobbbovovrrygoyoboobgvgobbbvrrrgyvrobbobogvvyobvboybyybybygroybogorbgvrvvobogyrvoogv?obgrgvrbgbrvyygrvrvbyvrvoggvgrr?rrbrobrvvbbvogbgooooovgobygyybvybygbbooggg?brgoobgoyogbgvgrgyvvyvrbgrbvyrrvbgbryvgbrrgrbyyoooyvobgrgooyoobbgrbybyyorogovvbvgvyobrrbborgvyrygboyrvbvyrvyggrgvbyvooobgrrgobrgborggrvbyvogrovoygrbyoorvrgvrrrbggorgvyybogbororvyyoyvygyvggrrryvybvvoryovrryryvyvrbvyrgbvvoroyyrvgrgyrobbrygbrvv?gbvvoyvgyybgrbrgvrvbrrryroyrbborrvbobrvrvgbrgyggovbovvbrgbgbyyvgvobbgorrrorgryygrrgvovyboroyoovyobryovovrogrooyrgvrygggbvyrboygyvygyvobovryboboygbbrorgygvbbvgyrgyovygybbbvybgvgyorgrvvygr?rybbvrvrbvgvovyyygrbgvrvgbbvrovrbboooyvoyrvogy?rgoyrryog?gb?oybvbyyovyoyrbvvrvogoggobborvogyorbogbyyrgvobyvygyvvvvrogobyoybvbyogggybrrrvogoygggboggvvvgbvooobyrrygbyvvoobvvgobvvvbgovrooybvooobbbyygggyrbggroborrrvoggybbvbbygrybrryvyryyoyobvgbyyoyrvogbbgvgyvvvyvbroyroyrrgyoobooro?yrborrygogvrooroyggrrgvgovgyorgrvrrrovgrrrobrobbrvvvggoyobybgyvryvooovyvrryyovorogyoyoyyorygorryogyvbrbbvgvrbybbgvvborrgrb?oogbyyyyboogbvvgybvygovgrobgybvyrvrvogbbobbbbbovgoobbybvrvbbygyogybbrvrbrvrbvrvbgbryyorrrgrobrobrgooyvyggbgvrr?ggggooyobvv
+                Instruction Length: 1749
+                Part 02 Runtime: 0.0121 seconds
+        Total Runtime: 0.0233 seconds
