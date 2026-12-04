@@ -1,0 +1,4 @@
+=== Day 03 ===
+        === PART 01 ===
+                Total Instruction Length: 7862
+                Part 01 Runtime: 0.7983 seconds
