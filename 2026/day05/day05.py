@@ -12,7 +12,58 @@ def read_file(filename: str):
 """
 INITIAL THOUGHTS:
     Getting all permutations of buttons is expensive but straightforward, just calculate all of them for length 3 and check the result of each
+    It worked, but obviously would blow up in runtime for longer button presses
+
+PART 2 THOUGHTS:
+    Number of presses is no longer reliably small, so there must be a way to start at a given number and then deduce if there's a possible
+    button combination for that number -- can I iterate through 0 to 9999 and use an algorithm to determine if it's possible to get that number?
+
+    THEORY: 
+        - Create a branching "tree" structure, starting at depth 0 with a single node (the initial display number of '0')
+        - Fill out each new depth of the tree by doing the following to each node at the current depth:
+            - Apply each button operation to it and save any results that aren't ALREADY in the tree
+        - Stop when no new nodes have been added
 """
+
+class Button:
+    def __init__(self, label: str):
+        self.label = label
+
+    def press(self, current_display_string: str):
+        # logging.debug(f'CURRENT: {current_display_string}')
+        new_display_string = current_display_string
+        new_display_int = int(new_display_string)
+        if self.label[0] == '*':
+            button_value = int(self.label[1:])
+            new_display_int *= button_value
+        elif self.label[0] == '/':
+            button_value = int(self.label[1:])
+            # Integer division to throw away remainder
+            new_display_int //= button_value
+        elif '->' in self.label:
+            parts = self.label.split('->')
+            new_display_string = new_display_string.replace(parts[0], parts[1])
+            new_display_int = int(new_display_string)
+        elif self.label == 'oct':
+            octal_string = oct(new_display_int)
+            # Returns format 0o###, so remove first two chars
+            new_display_string = octal_string[2:]
+            new_display_int = int(new_display_string)
+        elif self.label == 'bksp':
+            if (len(new_display_string) > 1):
+                new_display_string = new_display_string[0:-1]
+                new_display_int = int(new_display_string)
+        else:
+            new_display_string += self.label
+            new_display_int = int(new_display_string)
+
+        new_display_string = str(new_display_int)
+        # logging.debug(f'NEW: {new_display_string}')
+        # Part 02 - do not update display if this operation would make it 5+ characters long
+        if (len(new_display_string) > 4):
+            return current_display_string
+        else:
+            return new_display_string
 
 def part_1_naive(buttons: list[str]):
     possible_results: dict[int, str] = {}
@@ -22,44 +73,37 @@ def part_1_naive(buttons: list[str]):
         for permutation in permutations:
             result = do_button_sequence(permutation)
             possible_results.setdefault(result, " ".join(permutation))
-    # logging.debug(f'\t\t{possible_results}')
     possible_ints = possible_results.keys()
     print(f'\t\tMULTIPLIED: {sum(possible_ints)}')
 
 def do_button_sequence(buttons: tuple[str, ...]):
-    # logging.debug(f'RUNNING WITH {buttons}')
     display_string = '0'
     for button in buttons:
-        # logging.debug(f'CURRENT: {display_string}')
-        display_int = int(display_string)
-
-        if button[0] == '*':
-            button_int = int(button[1:])
-            display_int *= button_int
-        elif button[0] == '/':
-            button_int = int(button[1:])
-            # Integer division to throw away remainder
-            display_int //= button_int
-        elif '->' in button:
-            parts = button.split('->')
-            display_string = display_string.replace(parts[0], parts[1])
-            display_int = int(display_string)
-        elif button == 'oct':
-            octal_string = oct(display_int)
-            # Returns format 0o###, so remove first two chars
-            display_string = octal_string[2:]
-            display_int = int(display_string)
-        elif button == 'bksp':
-            if (len(display_string) > 1):
-                display_string = display_string[0:-1]
-                display_int = int(display_string)
-        else:
-            display_string += button
-            display_int = int(display_string)
-
-        display_string = str(display_int)
-        # logging.debug(f'NEW: {display_string}')
+        test = Button(button)
+        display_string = test.press(display_string)
     return int(display_string)
+
+def part_2(buttons: list[str]):
+    # Start with a single 'new' node that has our starting value
+    numbers_seen: set[int] = set()
+    unprocessed_numbers: set[int] = set([0])
+
+    while len(unprocessed_numbers) > 0:
+        # print(f'PROCESSING: {unprocessed_numbers}')
+        results_of_all_button_presses: set[int] = set()
+        for number in unprocessed_numbers:
+            for button_string in buttons:
+                button = Button(button_string)
+                new_display_string = button.press(str(number))
+                results_of_all_button_presses.add(int(new_display_string))
+        # Add all numbers we just processed to the set of numbers we've handled
+        numbers_seen.update(unprocessed_numbers)
+        # Trim the results of this iteration down by removing numbers we've already seen/processed
+        unprocessed_numbers = results_of_all_button_presses - numbers_seen
+        # print(f'NOW SEEN: {numbers_seen}')
+    print(f'\t\tFOUND {len(numbers_seen)} NUMBERS')
+    print(f'\t\tSUM OF ALL NUMBERS: {sum(numbers_seen)}')
+    return numbers_seen
 
 
 if __name__ == "__main__":
@@ -76,6 +120,7 @@ if __name__ == "__main__":
     print(f'\t\tPart 01 Runtime: {part1_end - start:.4f} seconds')
 
     print('\t=== PART 02 ===')
+    part_2(buttons)
     part2_end = time.perf_counter()
     print(f'\t\tPart 02 Runtime: {part2_end - part1_end:.4f} seconds')
     

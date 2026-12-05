@@ -5,7 +5,9 @@ BUTTONS: ['7', '*5', '1->9', '/3', 'oct', '0->5', '9', '*9', 'bksp']
                 NUM PERMUTATIONS OF LENGTH 2: 81
                 NUM PERMUTATIONS OF LENGTH 3: 729
                 MULTIPLIED: 25836
-                Part 01 Runtime: 0.0015 seconds
+                Part 01 Runtime: 0.0016 seconds
         === PART 02 ===
-                Part 02 Runtime: 0.0001 seconds
-        Total Runtime: 0.0016 seconds
+                FOUND 8356 NUMBERS
+                SUM OF ALL NUMBERS: 38417765
+                Part 02 Runtime: 0.0292 seconds
+        Total Runtime: 0.0309 seconds
