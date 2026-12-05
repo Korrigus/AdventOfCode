@@ -1,0 +1,23 @@
+=== Day 05: Rhythmic Factory ===
+BUTTONS: ['7', '*5', '1->9', '/3', 'oct', '0->5', '9', '*9', 'bksp']
+        === PART 01 ===
+                NUM PERMUTATIONS OF LENGTH 1: 9
+                NUM PERMUTATIONS OF LENGTH 2: 81
+                NUM PERMUTATIONS OF LENGTH 3: 729
+                NUM PERMUTATIONS OF LENGTH 4: 6561
+                NUM PERMUTATIONS OF LENGTH 5: 59049
+                NUM PERMUTATIONS OF LENGTH 6: 531441
+                NUM PERMUTATIONS OF LENGTH 7: 4782969
+                NUM PERMUTATIONS OF LENGTH 8: 43046721
+                Found 7658 unique numbers
+                Summed: 34217970
+                Part 01 Runtime: 100.9132 seconds
+        === PART 01 (with smarter algorithm from part 2) ===
+                Found 7658 unique numbers
+                Summed: 34217970
+                Part 01 (Smarter) Runtime: 0.0269 seconds
+        === PART 02 ===
+                Found 8356 unique numbers
+                Summed: 38417765
+                Part 02 Runtime: 0.0294 seconds
+        Total Runtime: 100.9695 seconds

@@ -24,6 +24,8 @@ PART 2 THOUGHTS:
         - Stop when no new nodes have been added
 """
 
+PART_1_BUTTON_SEQUENCE_LENGTH = 3
+
 class Button:
     def __init__(self, label: str):
         self.label = label
@@ -66,14 +68,15 @@ class Button:
 
 def part_1_naive(buttons: list[str]):
     possible_results: dict[int, str] = {}
-    for buttons_pressed in range(1, 4):
+    for buttons_pressed in range(1, PART_1_BUTTON_SEQUENCE_LENGTH+1):
         permutations = list(itertools.product(buttons, repeat=buttons_pressed))
         logging.debug(f'\t\tNUM PERMUTATIONS OF LENGTH {buttons_pressed}: {len(permutations)}')
         for permutation in permutations:
             result = do_button_sequence(permutation)
             possible_results.setdefault(result, " ".join(permutation))
     possible_ints = possible_results.keys()
-    print(f'\t\tMULTIPLIED: {sum(possible_ints)}')
+    print(f'\t\tFound {len(possible_ints)} unique numbers')
+    print(f'\t\tSummed: {sum(possible_ints)}')
 
 def do_button_sequence(buttons: tuple[str, ...]):
     display_string = '0'
@@ -100,8 +103,30 @@ def part_2(buttons: list[str]):
         # Trim the results of this iteration down by removing numbers we've already seen/processed
         unprocessed_numbers = results_of_all_button_presses - numbers_seen
         # print(f'NOW SEEN: {numbers_seen}')
-    print(f'\t\tFOUND {len(numbers_seen)} NUMBERS')
-    print(f'\t\tSUM OF ALL NUMBERS: {sum(numbers_seen)}')
+    print(f'\t\tFound {len(numbers_seen)} unique numbers')
+    print(f'\t\tSummed: {sum(numbers_seen)}')
+    return numbers_seen
+
+def part1_with_part2_algorithm(buttons: list[str]):
+    # Start with a single 'new' node that has our starting value
+    numbers_seen: set[int] = set()
+    unprocessed_numbers: set[int] = set([0])
+
+    for _ in range(0, PART_1_BUTTON_SEQUENCE_LENGTH+1):
+        # print(f'PROCESSING: {unprocessed_numbers}')
+        results_of_all_button_presses: set[int] = set()
+        for number in unprocessed_numbers:
+            for button_string in buttons:
+                button = Button(button_string)
+                new_display_string = button.press(str(number))
+                results_of_all_button_presses.add(int(new_display_string))
+        # Add all numbers we just processed to the set of numbers we've handled
+        numbers_seen.update(unprocessed_numbers)
+        # Trim the results of this iteration down by removing numbers we've already seen/processed
+        unprocessed_numbers = results_of_all_button_presses - numbers_seen
+        # print(f'NOW SEEN: {numbers_seen}')
+    print(f'\t\tFound {len(numbers_seen)} unique numbers')
+    print(f'\t\tSummed: {sum(numbers_seen)}')
     return numbers_seen
 
 
@@ -118,9 +143,14 @@ if __name__ == "__main__":
     part1_end = time.perf_counter()
     print(f'\t\tPart 01 Runtime: {part1_end - start:.4f} seconds')
 
+    print('\t=== PART 01 (with smarter algorithm from part 2) ===')
+    part1_with_part2_algorithm(buttons)
+    part1_smarter_end = time.perf_counter()
+    print(f'\t\tPart 01 (Smarter) Runtime: {part1_smarter_end - part1_end:.4f} seconds')
+
     print('\t=== PART 02 ===')
     part_2(buttons)
     part2_end = time.perf_counter()
-    print(f'\t\tPart 02 Runtime: {part2_end - part1_end:.4f} seconds')
+    print(f'\t\tPart 02 Runtime: {part2_end - part1_smarter_end:.4f} seconds')
     
     print(f'\tTotal Runtime: {part2_end - start:.4f} seconds')
