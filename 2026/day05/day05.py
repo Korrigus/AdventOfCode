@@ -1,6 +1,5 @@
 from pathlib import Path
 import time
-import re
 import itertools
 import logging
 
