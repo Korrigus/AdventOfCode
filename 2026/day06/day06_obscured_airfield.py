@@ -1,6 +1,6 @@
 from pathlib import Path
-import time
 import math
+import aaw_utils
 
 """
 INITIAL THOUGHTS AT PART 1:
@@ -166,16 +166,16 @@ def get_coords_of_light_with_id(id: int, grid: list[list[int]]):
     return (id_1_row, id_1_column)
 
 def print_grid(grid: list[list[int]]):
-    padding = 4
-    for index, row in enumerate(grid):
-        print("\t\t" + "--".join([str(item).ljust(padding, "-") for item in row[:-1]]) + "--" + str(row[-1]))
-        if index != len(grid) - 1:
-            print("\t\t" + ("| " + " "*padding) * (len(row)-1) + "|")
+    # padding = 4
+    # for index, row in enumerate(grid):
+    #     print("\t\t" + "--".join([str(item).ljust(padding, "-") for item in row[:-1]]) + "--" + str(row[-1]))
+    #     if index != len(grid) - 1:
+    #         print("\t\t" + ("| " + " "*padding) * (len(row)-1) + "|")
     middle_index = len(grid[0]) // 2
     print(f'\t\tMIDDLE LIGHT: {grid[middle_index][middle_index]}')
 
 if __name__ == "__main__":
-    start = time.perf_counter()
+    timer = aaw_utils.PerformanceTimer()
     print('=== Day 06: Obscured Airfield ===')
     script_dir = Path(__file__).resolve().parent
     # lines = read_file(f"{script_dir}/sample_input.txt")
@@ -184,12 +184,10 @@ if __name__ == "__main__":
 
     print('\t=== PART 01 ===')
     build_light_grid_part_1(lines)
-    part1_end = time.perf_counter()
-    print(f'\t\tPart 01 Runtime: {part1_end - start:.4f} seconds')
+    timer.checkpoint('Part 01')
 
     print('\t=== PART 02 ===')
     # TODO Do stuff
-    part2_end = time.perf_counter()
-    print(f'\t\tPart 02 Runtime: {part2_end - part1_end:.4f} seconds')
+    timer.checkpoint('Part 02')
     
-    print(f'\tTotal Runtime: {part2_end - start:.4f} seconds')
+    timer.total()

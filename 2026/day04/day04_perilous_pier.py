@@ -1,8 +1,8 @@
 from pathlib import Path
-import time
 import re
 import itertools
 import logging
+import aaw_utils
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 
@@ -119,8 +119,8 @@ def get_valid_instruction_of_cycle_length_valid_for_slices(cycle_length: int, sl
 
 
 if __name__ == "__main__":
-    start = time.perf_counter()
-    print('=== Day 04 ===')
+    timer = aaw_utils.PerformanceTimer()
+    print('=== Day 04: Perilous Pier ===')
     script_dir = Path(__file__).resolve().parent
     barcodes = read_file(f"{script_dir}/input.txt")
     # barcodes = read_file(f"{script_dir}/sample_input.txt")
@@ -135,8 +135,7 @@ if __name__ == "__main__":
         logging.debug(f'\t\t{barcode.rjust(15, " ")} : {instruction}')
         total_instructions += len(instruction)
     print(f'\t\tTotal Instruction Length: {total_instructions}')
-    part1_end = time.perf_counter()
-    print(f'\t\tPart 01 Runtime: {part1_end - start:.4f} seconds')
+    timer.checkpoint('Part 01')
 
     print('\t=== PART 02 ===')
     combined_barcode = "".join(barcodes)
@@ -144,7 +143,6 @@ if __name__ == "__main__":
     instruction = get_instruction_for_barcode_faster(combined_barcode)
     print(f'\t\tInstruction for combined Barcode: {instruction}')
     print(f'\t\tInstruction Length: {len(instruction)}')
-    part2_end = time.perf_counter()
-    print(f'\t\tPart 02 Runtime: {part2_end - part1_end:.4f} seconds')
-    
-    print(f'\tTotal Runtime: {part2_end - start:.4f} seconds')
+    timer.checkpoint('Part 02')
+
+    timer.total()

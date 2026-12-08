@@ -1,6 +1,6 @@
 from pathlib import Path
-import time
 import math
+import aaw_utils
 import numpy as np
 
 lines: list[str] = []
@@ -155,7 +155,7 @@ def print_grid():
     print(f'\t\tMIDDLE LIGHT: {grid[middle_index][middle_index]}')
 
 if __name__ == "__main__":
-    start = time.perf_counter()
+    timer = aaw_utils.PerformanceTimer()
     print('=== Day 06: Obscured Airfield (Using numpy) ===')
     script_dir = Path(__file__).resolve().parent
     # lines = read_file(f"{script_dir}/sample_input.txt")
@@ -164,12 +164,10 @@ if __name__ == "__main__":
 
     print('\t=== PART 01 ===')
     part_1_build_light_grid()
-    part1_end = time.perf_counter()
-    print(f'\t\tPart 01 Runtime: {part1_end - start:.4f} seconds')
+    timer.checkpoint('Part 01')
 
     print('\t=== PART 02 ===')
     part_2_orient_and_offset_then_find_specific_light()
-    part2_end = time.perf_counter()
-    print(f'\t\tPart 02 Runtime: {part2_end - part1_end:.4f} seconds')
-    
-    print(f'\tTotal Runtime: {part2_end - start:.4f} seconds')
+    timer.checkpoint('Part 02')
+
+    timer.total()

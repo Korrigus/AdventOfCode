@@ -1,7 +1,7 @@
 from pathlib import Path
-import time
 import itertools
 import logging
+import aaw_utils
 
 logging.basicConfig(level=logging.DEBUG, format="%(message)s")
 
@@ -131,7 +131,7 @@ def part1_with_part2_algorithm(buttons: list[str]):
 
 
 if __name__ == "__main__":
-    start = time.perf_counter()
+    timer = aaw_utils.PerformanceTimer()
     print('=== Day 05: Rhythmic Factory ===')
     script_dir = Path(__file__).resolve().parent
     buttons = read_file(f"{script_dir}/input.txt")
@@ -140,17 +140,14 @@ if __name__ == "__main__":
 
     print('\t=== PART 01 ===')
     part_1_naive(buttons)
-    part1_end = time.perf_counter()
-    print(f'\t\tPart 01 Runtime: {part1_end - start:.4f} seconds')
+    timer.checkpoint('Part 01')
 
     print('\t=== PART 01 (with smarter algorithm from part 2) ===')
     part1_with_part2_algorithm(buttons)
-    part1_smarter_end = time.perf_counter()
-    print(f'\t\tPart 01 (Smarter) Runtime: {part1_smarter_end - part1_end:.4f} seconds')
+    timer.checkpoint('Part 01 (Smarter)')
 
     print('\t=== PART 02 ===')
     part_2(buttons)
-    part2_end = time.perf_counter()
-    print(f'\t\tPart 02 Runtime: {part2_end - part1_smarter_end:.4f} seconds')
-    
-    print(f'\tTotal Runtime: {part2_end - start:.4f} seconds')
+    timer.checkpoint('Part 02')
+
+    timer.total()

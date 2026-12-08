@@ -1,5 +1,5 @@
 from pathlib import Path
-import time
+import aaw_utils
 
 def read_file(filename: str):
     return Path(filename).read_text(encoding="utf-8").splitlines()
@@ -86,8 +86,8 @@ def is_rotated_tree_square(lines: list[str], x: int, y: int, delta: int, rotatio
 
 
 if __name__ == "__main__":
-    start = time.perf_counter()
-    print('=== Day 03 ===')
+    timer = aaw_utils.PerformanceTimer()
+    print('=== Day 03: Foggy Forest ===')
     script_dir = Path(__file__).resolve().parent
     tree_map = read_file(f"{script_dir}/input.txt")
 #     tree_map = list(str(item) for item in """
@@ -101,12 +101,10 @@ if __name__ == "__main__":
 # """.lstrip('\r\n').splitlines())
     print('\t=== PART 01 ===')
     print(f'\t\tTotal Squares: {count_grid_aligned_tree_squares(tree_map)}')
-    part1_end = time.perf_counter()
-    print(f'\t\tPart 01 Runtime: {part1_end - start:.4f} seconds')
+    timer.checkpoint('Part 01')
 
     print('\t=== PART 02 ===')
     print(f'\t\tTotal Squares: {count_all_tree_squares(tree_map)}')
-    part2_end = time.perf_counter()
-    print(f'\t\tPart 02 Runtime: {part2_end - part1_end:.4f} seconds')
+    timer.checkpoint('Part 02')
     
-    print(f'\tTotal Runtime: {part2_end - start:.4f} seconds')
+    timer.total()
