@@ -1,0 +1,17 @@
+=== Day 08: Word Pass ===
+        SEED: ntrhmspb
+        START: 1383
+        LENGTH: 16
+        === PART 01 ===
+                EXTENDED: ntrhmspbnrtmhrpsmhnbpsmtrnbpshmtrnbpprhmtrnbmsprhmtrnnhmsprhmtrpbnhmsprhmtmspbnhmsprhmrtmspbnhmsprhbnrtmspbnhmsprspbnrtmspbnhmspmhspbnrtmspbnhmsrtmhspbnrtmspbnhmbnrtmhspbnrtmspbnhppbnrtmhspbnrtmspbnhrppbnrtmhspbnrtmspbtmhrppbnrtmhspbnrtmspnrtmhrppbnrtmhspbnrtmsmbnrtmhrppbnrtmhspbnrtmpsmbnrtmhrppbnrtmhspbnrthrpsmbnrtmhrppbnrtmhspbnrtmhrpsmbnrtmhrppbnrtmhspbnnrtmhrpsmbnrtmhrppbnrtmhspbhnnrtmhrpsmbnrtmhrppbnrtmhspsmhnnrtmhrpsmbnrtmhrppbnrtmhsrpsmhnnrtmhrpsmbnrtmhrppbnrtmhmhrpsmhnnrtmhrpsmbnrtmhrppbnrtmrtmhrpsmhnnrtmhrpsmbnrtmhrppbnrtbprtmhrpsmhnnrtmhrpsmbnrtmhrppbnrhnbprtmhrpsmhnnrtmhrpsmbnrtmhrppbnsmhnbprtmhrpsmhnnrtmhrpsmbnrtmhrppbrpsmhnbprtmhrpsmhnnrtmhrpsmbnrtmhrppmhrpsmhnbprtmhrpsmhnnrtmhrpsmbnrtmhrpmtmhrpsmhnbprtmhrpsmhnnrtmhrpsmbnrtmhrpsmtmhrpsmhnbprtmhrpsmhnnrtmhrpsmbnrtmhnbpsmtmhrpsmhnbprtmhrpsmhnnrtmhrpsmbnrtmmhnbpsmtmhrpsmhnbprtmhrpsmhnnrtmhrpsmbnrtpsmhnbpsmtmhrpsmhnbprtmhrpsmhnnrtmhrpsmbnrhrpsmhnbpsmtmhrpsmhnbprtmhrpsmhnnrtmhrpsmbnrmhrpsmhnbpsmtmhrpsmhnbprtmhrpsmhnnrtmhrpsmbmtrmhrpsmhnbpsmtmhrpsmhnbprtmhrpsmhnnrtmhrpsmpsmtrmhrpsmhnbpsmtmhrpsmhnbprtmhrpsmhnnrtmhrpsnbpsmtrmhrpsmhnbpsmtmhrpsmhnbprtmhrpsmhnnrtmhrpmhnbpsmtrmhrpsmhnbpsmtmhrpsmhnbprtmhrpsmhnnrtmhrpsmhnbpsmtrmhrpsmhnbpsmtmhrpsmhnbprtmhrpsmhnnrtmhhrpsmhnbpsmtrmhrpsmhnbpsmtmhrpsmhnbprtmhrpsmhnnrtmnbhrpsmhnbpsmtrmhrpsmhnbpsmtmhrpsmhnbprtmhrpsmhnnrttrnbhrpsmhnbpsmtrmhrpsmhnbpsmtmhrpsmhnbprtmhrpsmhnnrsmtrnbhrpsmhnbpsmtrmhrpsmhnbpsmtmhrpsmhnbprtmhrpsmhnn
+                PASSWORD: hnnrsmtrnbhrpsmh
+                Part 01 Runtime: 0.0005 seconds
+        === PART 01 USING ALGORITHM FROM PART 02 ===
+                NEED CHARACTERS 1383 THROUGH 1398
+                FOUND PASSWORD: hnnrsmtrnbhrpsmh
+                Part 01 - Smarter Runtime: 0.0001 seconds
+        === PART 02 ===
+                NEED CHARACTERS 100000000001383 THROUGH 100000000001398
+                FOUND PASSWORD: shmtrnbpprhmtbps
+                Part 02 Runtime: 0.0001 seconds
+        Total Runtime: 0.0008 seconds

@@ -147,9 +147,9 @@ def part_1():
             Else, repeat above with the new desired character position (result of running this with input 8 is 2, so return the 2nd character: 'b')
 
 """
-def part_2():   
+def part_2(extension: int = 0):   
     # global password_length
-    extended_start = password_start + 100000000000000
+    extended_start = password_start + extension
     # extended_start = 17
     # password_length = 3
 
@@ -200,8 +200,12 @@ if __name__ == "__main__":
     part_1()
     timer.checkpoint('Part 01')
 
-    print('\t=== PART 02 ===')
+    print('\t=== PART 01 USING ALGORITHM FROM PART 02 ===')
     part_2()
+    timer.checkpoint('Part 01 - Smarter')
+
+    print('\t=== PART 02 ===')
+    part_2(100_000_000_000_000)
     timer.checkpoint('Part 02')
 
     timer.total()
