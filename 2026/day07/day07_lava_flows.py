@@ -155,17 +155,26 @@ def determine_unknown_coordinate_part_2(label: str, banned_label_1: str | None =
 
 """
     Plan for part 2 after some hints: 
-        Need to solve a system of linear equations.
-        Each equation *technically* has all other locations in it, just with coefficients of 0 for most of them:
-            Create a square matrix with size-length of <num of unique locations>
-                Each row represents the equation used to determine the coordinates of one location based on ALL the other locations
-            For each row (location equation), set only the coefficients for other relevant locations (shows up in an input line with this location) to non-zero values
-        Create dx and dy arrays based on "relative to other location" data (exact points are just relative to the origin)
+        Need to solve a system of linear equations. Each equation *technically* has all other locations in it, just with coefficients of 0 for most of them
+        Create a coefficient matrix (2D matrix) with <num of input rules/lines> rows and <num of unique locations> columns
+            Each row represents an equation, based on the input line for that row -- set only the coefficients for the relevant locations (i.e. the ones mentioned in the line) to non-zero values
+        Create dx and dy arrays with the same number of rows with the "relative to other location" data (exact points are just relative to the origin)
 
+        Map each row to an equation of <sum of locations coefficents> = <(x, y) coordinates> to populate the above matrices
         Solve using numpy because math sucks
-            Exact: A = x,y
-            Delta: A = B + x,y -> A - B = x,y
-            Between 2A = B + C -> 2A - B - C = 0
+        Example:
+            Exact   : (A is at x,y)          : A = x,y
+            Delta   : (A is x,y from B)      : A = B + x,y --> A - B = x,y
+            Between : (A is between B and C) : 2A = B + C  --> 2A - B - C = 0
+
+            A is at 2,4
+            A is 4,3 from B
+            C is between B and D
+            __A__B__C__D__   __x__   __y__
+            | 1  0  0  0 |   | 2 |   | 4 |
+            | 1 -1  0  0 |   | 4 |   | 3 |
+            | 0 -1  2 -1 |   | 0 |   | 0 |
+            --------------   -----   -----
 """
 # A is at x,y -> A, x, y
 type exact = tuple[str, int, int]
