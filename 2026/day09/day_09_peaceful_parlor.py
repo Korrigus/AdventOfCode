@@ -21,6 +21,26 @@ INITIAL THOUGHTS:
         PUMP THE BRAKES
             Just do a naive solution first by iterating across whole grid repeatedly and checking each space to see if it's determinable until we get a whole iteration of no changes
             Work out a faster solution that uses dicts and only scans the whole grid once later, if that's what Part 2 needs
+
+PART 02 THOUGHTS:
+    First thought is that sets of connected points will come into play, and the idea is to formulate a solution that results in one single set of 
+    connected points (one circuit) rather than multiple sets of connected points (multiple circuits)
+
+    Observations:
+        Every closed circuit MUST have at least of each 'corner' trace
+        The full-grid circuit MUST include all four corners
+
+    Theory: For each undetermined spot that has ONE connected neighbor AND one unconnected neighbor (e.g. two possible values for the trace), check and see if either
+            one of those values would FORCE a closed loop of points that is less than the length of the total non-obstructed points on the grid. If one of them does, the
+            other MUST allow for a full-grid closed loop, so set it to that one
+
+            Use both this new circuit-based determination AND the straightforward one from part 1 to build the whole grid
+    OMG it worked.
+
+POSSIBLE OPTIMIZATIONS:
+    - Make the code less gross and not written by my 2AM brain, lmao
+    - Could just keep a list / set of all undetermined traces "to process" so we don't iterate over determined ones constantly
+    - When a trace is determined, could immediately check the undetermined neighbors of that spot to "follow" a chain as far as possible before continue to process "random" spots?
 '''
 
 type coords = tuple[int, int]
@@ -31,12 +51,8 @@ type neighbors_dict = dict[str, str]
 traces_with_2_plus_known_neighbors: dict[coords, neighbors_dict] = dict()
 traces_with_less_than_2_known_neighbors: dict[coords, neighbors_dict] = dict()
 
-# TODO Can I make this a 2D grid of "char at this spot and (either num known connecting neighbors OR full neighbor dict)"", 
-#      so all I have to do is keep sets of COORDINATES for determinable traces (see notes.txt) and update info for all neighbors when one is determined?
 # 2D array representing the current mainboard
 mainboard: list[list[str]] = []
-determinable_traces: dict[coords, neighbors_dict] = {}
-undeterminable_traces: dict[coords, neighbors_dict] = {}
 
 def read_file(filename: str):
     lines = Path(filename).read_text(encoding="utf-8").splitlines()
@@ -91,12 +107,6 @@ def get_adjacent_traces(row: int, col: int) -> neighbors_dict:
             # neighbors.setdefault(dict_key, None)
             continue
     return neighbors
-
-# TODO Update this
-# def determine_trace(neighbors_dict: neighbors_dict) -> int:
-#     adjacent_spaces = ['UP', 'LEFT', 'DOWN', 'RIGHT']
-#     adjacent_traces: list[str | None] = [neighbors_dict.get(k) for k in adjacent_spaces]
-#     return len(list(v for v in adjacent_traces if v != '.'))
 
 def get_character_for_connection_directions(connections: set[str]):
     match connections:
@@ -200,48 +210,177 @@ def process_mainboard_naive():
                 mainboard[r][c] = new_char
                 board_updated = True
 
-# # TODO FIX UP
-# def process_mainboard():
-#     rows = len(mainboard)
-#     cols = len(mainboard[0])
-#     # Check corners first and set if possible
-#     # TODO Need to worry about obstructions next to the corners?
-#     if mainboard[0][0] == '.':
-#         mainboard[0][0] = 'F'
-#     if mainboard[rows-1][0] == '.':
-#         mainboard[rows-1][0] = 'L'
-#     if mainboard[0][cols-1] == '.':
-#         mainboard[0][cols-1] = '7'
-#     if mainboard[rows-1][cols-1] == '.':
-#         mainboard[rows-1][cols-1] = 'J'
+# ===== PART 02 ======
+def apply_direction_to_coords(dir: str, row: int, col: int) -> tuple[int, int]:
+    if dir == 'UP':
+        return (row-1, col)
+    elif dir == 'DOWN':
+        return (row+1, col)
+    elif dir == 'LEFT':
+        return (row, col-1)
+    elif dir == 'RIGHT':
+        return (row, col+1)
+    else:
+        raise ValueError('Invalid direction: ' + dir)
 
-#     # Process all spaces and sort them into 2 dicts, keyed by coordinate:
-#     #   one for traces we already know we can determine
-#     #   one for traces we cannot determine yet
-#     for c in range(cols):
-#         for r in range(rows):
-#             if mainboard[r][c] != '.':
-#                 continue
-#             # Get dict of all adjacent spaces
-#             neighbors = get_adjacent_traces(r, c)
-#             known_neighbors = determine_trace(r, c)
-#             if known_neighbors < 2:
-#                 if (r, c) in traces_with_less_than_2_known_neighbors.keys():
-#                     raise ValueError('Tried to process location twice: (' + str(r) + ',' + str(c) + ')')
-#                 traces_with_less_than_2_known_neighbors.setdefault((r, c), neighbors)
-#             else:
-#                 if (r, c) in traces_with_2_plus_known_neighbors.keys():
-#                     raise ValueError('Tried to process location twice: (' + str(r) + ',' + str(c) + ')')
-#                 traces_with_2_plus_known_neighbors.setdefault((r, c), neighbors)
-#                 print(f'2+ NEIGHBORS at ({c},{r}): {neighbors}')
+VALID_CONNECTIONS = {
+    'UP': ['|', 'F', '7'],
+    'LEFT': ['-', 'L', 'F'],
+    'DOWN': ['|', 'J', 'L'],
+    'RIGHT': ['-', 'J', '7']
+}
+def determine_circuit_trace(row: int, col: int) -> str:
+    neighbors_dict = get_adjacent_traces(row, col)
+    up = neighbors_dict.get('UP')
+    left = neighbors_dict.get('LEFT')
+    down = neighbors_dict.get('DOWN')
+    right = neighbors_dict.get('RIGHT')
+    
+    spots_to_check = {'UP', 'LEFT', 'DOWN', 'RIGHT'}
+    known_connections = set[str]()
+    known_disconnectionons = set[str]()
 
-#     # TODO Iterate through the dict of determinable traces and:
-#     #       - Determine what trace it must be
-#     #       - Update all neighboring spaces to have correct neighbor info # TODO DOES THIS NEED TO BE DONE? THIS IS UNNECESSARY
-#     #       - Check if neighboring spaces are now determinable, and move them to the determinable dict if they are
+    if up in VALID_CONNECTIONS['UP']:
+        known_connections.add('UP')
+        spots_to_check.remove('UP')
+    elif up != '.':
+        known_disconnectionons.add('UP')
+        spots_to_check.remove('UP')
 
+    if left in VALID_CONNECTIONS['LEFT']:
+        known_connections.add('LEFT')
+        spots_to_check.remove('LEFT')
+    elif left != '.':
+        known_disconnectionons.add('LEFT')
+        spots_to_check.remove('LEFT')
 
+    if down in VALID_CONNECTIONS['DOWN']:
+        known_connections.add('DOWN')
+        spots_to_check.remove('DOWN')
+    elif down != '.':
+        known_disconnectionons.add('DOWN')
+        spots_to_check.remove('DOWN')
 
+    if right in VALID_CONNECTIONS['RIGHT']:
+        known_connections.add('RIGHT')
+        spots_to_check.remove('RIGHT')
+    elif right != '.':
+        known_disconnectionons.add('RIGHT')
+        spots_to_check.remove('RIGHT')
+
+    if len(known_connections) > 2:
+        print_mainboard()
+        raise ValueError('Should not be able to have 3+ connected neighbors!')
+    if len(known_disconnectionons) > 2:
+        print_mainboard()
+        raise ValueError('Should not be able to have 3+ known unconnected neighbors!')
+
+    # Determine whether either of the possible new connection spots would form a closed circuit when paired with this spot
+    # (i.e. we MUST be connecting to ANOTHER circuit, we cannot be reconnect to this same circuit we are already trying to add to)
+    this_circuit = get_set_of_coords_in_circuit((row, col))
+    this_circuit.remove((row, col)) # Remove 'this spot' form the circuit so we don't always return true -- we only want to detect other spots
+    neighbors_not_forming_closed_circuit = {apply_direction_to_coords(item, row, col) for item in spots_to_check}
+    for dir in spots_to_check:
+        coords = apply_direction_to_coords(dir, row, col)
+        for direction_to_check_for_closed_circuit in ['UP', 'DOWN', 'LEFT', 'RIGHT']:
+            c = apply_direction_to_coords(direction_to_check_for_closed_circuit, coords[0], coords[1])
+            if c in this_circuit and is_connected_to_coords(c, coords):
+                neighbors_not_forming_closed_circuit.remove(coords)
+                break
+
+    if len(neighbors_not_forming_closed_circuit) == 1:
+        # Determine the char it MUST be based on the existing connected direction and the new required connected direction
+        required_connections = known_connections.union({get_direction_from_a_to_b((row, col), neighbors_not_forming_closed_circuit.pop())})
+        return get_character_for_connection_directions(required_connections)
+    else:
+        return '.'
+
+def get_direction_from_a_to_b(a: coords, b: coords):
+    if a[0] == b[0] - 1:
+        return 'DOWN'
+    elif a[0] == b[0] + 1:
+        return 'UP'
+    
+    if a[1] == b[1] - 1:
+        return 'RIGHT'
+    elif a[1] == b[1] + 1:
+        return 'LEFT'
+
+    raise ValueError('Could not determine direction from a to b', a, b)
+
+def is_connected_to_coords(other: coords, this: coords):
+    other_char = mainboard[other[0]][other[1]]
+    if other[0] == this[0] - 1:
+        return other_char in VALID_CONNECTIONS['UP']
+    elif other[0] == this[0] + 1:
+        return other_char in VALID_CONNECTIONS['DOWN']
+    elif other[1] == this[1] - 1:
+        return other_char in VALID_CONNECTIONS['LEFT']
+    elif other[1] == this[1] + 1:
+        return other_char in VALID_CONNECTIONS['RIGHT']
+    print(f'Could not determine if other coords connect to this coord: {other}, {this}')
+    raise ValueError('Could not determine if other coords connect to this coord')
+
+# Method to 'trace' a circuit starting at the given coordinates and find all row,col coordinates within it, returning the set of those coordinates
+def get_set_of_coords_in_circuit(input_trace_coords: coords) -> set[coords]:
+    left_to_process = {input_trace_coords}
+    circuit_coords = set[coords]()
+
+    # For each coord (starting with input coord):
+    #   - Add it to the set of coords in this circuit
+    #   - Determine if any neighbors are connected
+    #       - Add them to the queue for running this same logic
+    while left_to_process:
+        processing = left_to_process.pop()
+        circuit_coords.add(processing)
+        neighbors_dict = get_adjacent_traces(processing[0], processing[1])
+        for k,v in neighbors_dict.items():
+            neighbor_coords = apply_direction_to_coords(k, processing[0], processing[1])
+            if neighbor_coords not in circuit_coords and v in VALID_CONNECTIONS[k]:
+                left_to_process.add(neighbor_coords)
+
+    return circuit_coords
+
+def process_mainboard_part_2():
+    # Assuming we've already processed the mainboard in part 1 to figure out initial simple traces
+    total_unobstructed_spots = 0
+    rows = len(mainboard)
+    cols = len(mainboard[0])
+
+    # Count unobstructed spots so we can determine if a set of points is full-grid
+    for c in range(cols):
+        for r in range(rows):
+            current_char = mainboard[r][c]
+            if current_char != '#':
+                total_unobstructed_spots += 1
+    
+    for c in range(cols):
+        for r in range(rows):
+            current_char = mainboard[r][c]
+            if current_char != '#':
+                total_unobstructed_spots += 1
+
+    # Repeatedly process all spaces in the grid until we haven't changed anything
+    board_updated = True
+    while board_updated:
+        board_updated = False
+        for c in range(cols):
+            for r in range(rows):
+                current_char = mainboard[r][c]
+                if current_char != '.':
+                    continue
+                new_char = determine_circuit_trace(r, c)
+                if current_char == new_char:
+                    # Fallback to part 01 as well, so we can 'bounce back and forth' between the two algorithms
+                    new_char = determine_trace(r, c)
+                    if current_char == new_char:
+                        continue
+                mainboard[r][c] = new_char
+                board_updated = True
+
+    print(f'\t\tDONE WITH PROCESSING')
+    print(f'\t\tNUM TRACES IN CIRCUIT TOP-LEFT IS IN: {len(get_set_of_coords_in_circuit((0, 0)))}')
+    print(f'\t\tTOTAL UNOBSTRUCTED SPOTS: {total_unobstructed_spots}')
 
 if __name__ == "__main__":
     timer = aaw_utils.PerformanceTimer()
@@ -252,25 +391,15 @@ if __name__ == "__main__":
     # mainboard = read_file(f"{script_dir}/sample_input_2.txt")
 
     print('\t=== PART 01 ===')
-    # print_mainboard()
     process_mainboard_naive()
     print_mainboard()
-    # print(f'\tDETERMINED (1, 0): {determine_trace(0, 1)}')
-    # print(f'\tDETERMINED (4, 0): {determine_trace(0, 4)}')
-    # print(f'\tDETERMINED (4, 5): {determine_trace(5, 4)}')
     print(f'\t\tTOTAL PRINT TIME: {get_mainboard_print_time()}')
     timer.checkpoint('Part 01')
 
-    # test = get_adjacent_traces(0, 1)
-    # print(test)
-    # # print(can_determine_trace(test))
-    # print(f'NUM 2+ NEIGHTBORS: {len(traces_with_2_plus_known_neighbors)}')
-    # print(f'NUM 0/1 NEIGHTBORS: {len(traces_with_less_than_2_known_neighbors)}')
-    # print(f'TOTAL LEFT TO PROCESS: {len(traces_with_less_than_2_known_neighbors) + len(traces_with_2_plus_known_neighbors)}')
-    # print(f'TOTAL ON GRID: {len(mainboard) * len(mainboard[0])}')
-
     print('\t=== PART 02 ===')
-    # TODO Do stuff
+    process_mainboard_part_2()
+    print_mainboard()
+    print(f'\t\tTOTAL PRINT TIME: {get_mainboard_print_time()}')
     timer.checkpoint('Part 02')
 
     timer.total()
