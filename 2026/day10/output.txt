@@ -1,0 +1,49 @@
+=== Day 10: Icy Expanse ===
+        === PART 01 ===
+                = REGION 1 =
+                        PROCESSED ROBOTS: 4
+                                ROBOT PATHS:
+                                ( 16) DDDDDDRRUURRRRDD
+                                ( 12) DDDDDDRRRRRR
+                                ( 12) RRRRRRDDDDDD
+                                ( 28) RRRRRRDDLLDDLLUULLDDDDRRRRRR
+                = REGION 2 =
+                        PROCESSED ROBOTS: 12
+                                ROBOT PATHS:
+                                ( 16) DDDDRRUUUURRDDDD
+                                (  8) RRRRDDDD
+                                (  8) DDDDRRRR
+                                (  8) RRRRDDDD
+                                (  8) DDDDRRRR
+                                (  8) DDDDRRRR
+                                (  8) RRRRDDDD
+                                (  8) DDDDRRRR
+                                (  8) DDDDRRRR
+                                ( 16) RRRRDDLLLLDDRRRR
+                                (  8) RRDDDDRR
+                                (  8) DDDDRRRR
+                = REGION 3 =
+                        PROCESSED ROBOTS: 5
+                                ROBOT PATHS:
+                                ( 12) RRRRRRDDDDDD
+                                ( 12) RRRRDDRRDDDD
+                                ( 20) DDRRDDLLDDRRRRUURRDD
+                                ( 12) DDDDDDRRRRRR
+                                ( 16) RRDDLLDDDDRRRRRR
+                = REGION 4 =
+                        PROCESSED ROBOTS: 3
+                                ROBOT PATHS:
+                                ( 52) RRRRRRRRRRRRRRDDDDDDLLLLDDRRRRDDLLLLDDLLDDRRRRUURRDD
+                                ( 44) RRDDRRDDRRUUUURRRRRRDDDDLLLLDDRRDDDDDDRRRRDD
+                                ( 52) DDDDRRUURRUURRDDRRUURRRRRRDDLLLLDDDDRRRRDDLLDDRRDDDD
+                = REGION 5 =
+                        PROCESSED ROBOTS: 2
+                                ROBOT PATHS:
+                                (364) DDDDDDDDDDDDRRRRRRUURRDDRRRRUULLUUUUUURRDDDDRRDDDDDDDDLLDDLLLLDDRRDDLLLLUULLUULLLLDDRRDDDDRRRRRRDDLLDDDDDDLLDDRRDDDDRRRRUUUUUURRDDDDRRDDRRRRRRUURRDDRRUURRRRDDLLDDLLLLLLDDDDDDRRRRRRUULLUURRRRDDDDRRRRRRRRUUUUUURRUUUULLDDLLDDLLUULLUURRRRUURRRRRRUUUULLLLDDLLUUUURRUULLLLDDLLUUUUUUUUUURRUURRRRDDLLDDDDDDRRUURRUURRDDRRRRDDDDRRDDDDLLLLDDRRRRDDDDLLUULLDDLLDDRRRRDDDDRRDDDD
+                                (424) DDDDDDDDRRRRRRDDRRDDDDLLDDDDDDDDRRDDLLLLUULLLLDDRRDDRRRRRRDDDDDDDDLLUUUUUULLLLLLDDRRDDDDLLDDDDDDDDRRDDRRRRRRDDRRUURRUURRUURRDDDDLLDDRRRRUURRUURRRRUUUULLLLLLLLUULLUURRUULLUUUULLLLUURRRRRRRRRRDDLLLLDDRRDDRRRRUUUURRDDDDRRDDDDDDRRDDRRDDDDRRRRDDRRRRRRUULLUULLUURRUUUUUUUURRUULLLLLLDDLLDDRRDDLLLLLLUUUUUUUURRUULLUURRRRUUUUUULLUURRRRRRDDRRDDDDLLDDDDLLDDRRRRUURRRRUULLUUUURRRRDDDDRRDDDDLLLLDDDDDDDDRRDDLLLLDDDDRRUURRRRDDDDLLLLDDRRRR
+
+                LENGTHS MULTIPLIED: 63951003648
+                Part 01 Runtime: 0.0059 seconds
+        === PART 02 ===
+                Part 02 Runtime: 0.0000 seconds
+        Total Runtime: 0.0060 seconds
