@@ -1,0 +1,78 @@
+TO REVERSE:
+    acc = original_acc + 100 ---> original_acc = acc - 100 (source - operand)
+    acc = 100 - original_acc ---> original_acc = 100 - acc (operand - source)
+
+
+WORK THROUGH THE FOLLOWING TO AVOID OFF-BY-1 BS:
+    acc = acc + -5 if acc < 2300
+    acc = 4700 - acc if acc < 2300
+    acc = acc + -300
+
+    Start with {(1900, 2100)}
+    Line 1: acc = acc + -300
+        Reversing operation gives (2200, 2400)
+        No predicate, so we're done
+
+    Now have {(2200, 2400)}
+    Line 2: acc = 4650 - acc if acc < 2300
+        We would ONLY apply the operand if the ORIGINAL ACC value is <2300, so we need to:
+            - Determine what part of this "after applying the operation" range is ALREADY not satisfying the condition and save that (because we did nothing to get this number)
+            - Reverse-apply the operation to the WHOLE "after applying the operation" range and determine WHAT part of that new range WOULD satisfy the condition
+        The combo of these two partial ranges is our total possible source-range for this operation on this destination-range
+
+        WORK:
+            Split the range on 2300, keeping predicate in the HIGH RANGE because it's '<' (vice versa for '>') -> (2200, 2299) & (2300, 2400)
+            Because the predicate is '<', we SAVE the HIGH RANGE -> (2300, 2400)
+
+            Now apply the reverse-operation to the WHOLE RANGE (2200, 2400) -> (2450, 2250) -> (2250, 2450)
+            Split this NEW range on the predicate, keeping the predicate in the HIGH RANGE becase it's '<' -> (2250, 2299) & (2300, 2450)
+            Because the predicate is '<', take LOW RANGE of this because they all satisfy the predicate and would have the operation applied -> (2250, 2299)
+
+            We now have (2250, 2299) & (2300, 2400), so combine them to (2250, 2400)
+            
+            MANUAL TEST TO SEE IF ALL RESULTS FALL WITHIN ORIGINAL (2200, 2400) RANGE:
+                2249 is below 2300      APPLY -> 2401 -- NOT in source range, GOOD
+                2250 is below 2300      APPLY -> 2400 -- IN source range, GOOD
+                2299 is below 2300      APPLY -> 2351 -- IN source range, GOOD
+                2300 is NOT below 2300   SKIP -> 2300 -- IN source range, GOOD
+                2400 is NOT below 2300   SKIP -> 2400 -- IN source range, GOOD
+                2401 is NOT below 2300   SKIP -> 2401 -- NOT IN source range, GOOD
+
+        EUREKA WE DID IT
+
+        General process for any given numer range:
+            - Split the SOURCE range (before reversing operation) on predicate number, keeping predicate in LOW range if '>', else keeping it in HIGH range
+            - Save the LOW range if predicate is '>', else save the HIGH range
+
+            - Apply the reverse-operation to the WHOLE source range to get a new "original" range
+            - Split this NEW range on predicate number, keeping predicate in LOW range if '>', else keeping it in HIGH range
+            - Save the HIGH range if predicate is '>', else save the LOW range
+
+            - Put these two saved ranges into the list of ranges to possibly combine
+
+
+MANUAL WORKING OF LINES BACKWARDS WITH START OF {2026}
+acc = acc + -359
+{2385}
+
+acc = 4769 - acc if acc < 2385
+{2384, 2385}
+
+acc = acc + -1 if acc < 2384
+{2384, 2385}
+
+acc = 4765 - acc if acc < 2382
+{2380, 2381, 2384, 2385}
+
+
+
+
+
+acc = acc + 48 if acc < 460
+acc = 1538 - acc
+acc = 2109 - acc if acc > 1055
+acc = acc + 513
+acc = acc + -8 if acc > 1554
+acc = 3937 - acc
+acc = 4773 - acc if acc > 2385
+acc = acc + 1 if acc > 2380

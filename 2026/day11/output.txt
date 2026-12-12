@@ -3,5 +3,6 @@
                 ACCUMULATED VALUE: 12252155
                 Part 01 Runtime: 0.0006 seconds
         === PART 02 ===
-                Part 02 Runtime: 0.0001 seconds
-        Total Runtime: 0.0006 seconds
+                TOTAL POSSIBLE SOURCE NUMBER RANGES: 211632906308828
+                Part 02 Runtime: 2.3159 seconds
+        Total Runtime: 2.3166 seconds
