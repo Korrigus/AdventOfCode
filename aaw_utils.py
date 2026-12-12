@@ -15,3 +15,11 @@ class PerformanceTimer:
     def total(self):
         current_time = time.perf_counter()
         print(f'\tTotal Runtime: {current_time - self.start_time:.4f} seconds')
+        
+def add_coords(first: tuple[int, int], second: tuple[int, int]) -> tuple[int, int]:
+    x,y = tuple(a + b for a,b in zip(first, second))
+    return (x, y)
+
+def subtract_coords(first: tuple[int, int], second: tuple[int, int]) -> tuple[int, int]:
+    x,y = tuple(a - b for a,b in zip(first, second))
+    return (x, y)

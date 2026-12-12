@@ -1,5 +1,4 @@
 from pathlib import Path
-from typing import TypedDict
 import math
 import aaw_utils
 
@@ -50,7 +49,11 @@ import aaw_utils
 # 
 #   e.g. Assuming Djikstra's is used:
 #       - "coordinate" of a node to process would become the SET of all robot coordinates (order doesn't matter because the robots are all contained and cannot cross)
+#           - If it does matter, this could be a list instead of a set, which would be slower for checking equality/membership
 #       - f(n) for a node would become the SUM of g(n) for all robots at their positions
+#       - There would still be only 4 "neighbors" for each node of the algorithm because all robots must move in the same direction
+#           - If ALL robots cannot move in a direction, skip it
+#           - Otherwise, the "neighbor" node is the set of points for all robots after moving the ones that are able
 
 type region_type = list[list[str]]
 regions: list[region_type] = []
@@ -61,8 +64,7 @@ type coords_type = tuple[int,int]
 type processed_nodes_dict = dict[coords_type, PathfindingNode]
 
 class PathfindingNode():
-    def __init__(self, char: str, coords: coords_type, parent_coords: tuple[str, coords_type] | None, cost_from_start: int, estimated_to_goal: int):
-        self.char = char
+    def __init__(self, coords: coords_type, parent_coords: tuple[str, coords_type] | None, cost_from_start: int, estimated_to_goal: int):
         self.coords = coords
         self.parent_movement_and_coords = parent_coords
         self.total_cost_from_start = cost_from_start
@@ -72,13 +74,29 @@ class PathfindingNode():
         self.gn = self.total_cost_from_start
         self.hn = self.estimated_distance_to_goal
 
-class PathfidingNodeDict(TypedDict):
-    char: str
-    coords: coords_type
-    parent_coords: coords_type | None
-    total_cost_from_start: int # g(n)
-    estimated_distance_to_goal: int # h(n)
-    estimated_total_cost_to_goal: int # f(n)
+# === Part 2 Types ===
+# Main difference between this and the Part 1 class is that we are working with SETS of coordinates, to track all robots in a region at once
+type unified_coords_type = set[coords_type]
+# Key is SET of coordinates for all robots at this node, so we can easily pull nodes out by coordinate-sets
+type unified_processed_nodes_dict = dict[frozenset[coords_type], UnifiedPathfindingNode]
+class UnifiedPathfindingNode():
+    def __init__(self, coords: unified_coords_type, parent_coords: tuple[str, unified_coords_type | frozenset[coords_type]] | None, cost_from_start: int, estimated_to_goal: int):
+        self.coords = frozenset(coords)
+        self.parent_movement_and_coords = parent_coords
+        self.total_cost_from_start = cost_from_start
+        self.estimated_distance_to_goal = estimated_to_goal
+        self.estimated_total_distance_to_goal = cost_from_start + estimated_to_goal
+        self.fn = self.estimated_total_distance_to_goal
+        self.gn = self.total_cost_from_start
+        self.hn = self.estimated_distance_to_goal
+
+    def __eq__(self, other): # type: ignore
+        if not isinstance(other, UnifiedPathfindingNode):
+            return False
+        return self.coords == other.coords
+
+    def __hash__(self):
+        return hash(self.coords)
 
 def read_file(filename: str):
     global regions
@@ -103,7 +121,7 @@ def get_path_to_node(processed_nodes: processed_nodes_dict, node: PathfindingNod
         next_node_coords = current_node.parent_movement_and_coords[1]
         current_node = processed_nodes.get(next_node_coords)
         if current_node is None:
-            print(f'Could not find next node {next_node_coords[1]} in list of processed nodes: {processed_nodes}')
+            print(f'Could not find next node {next_node_coords} in list of processed nodes: {processed_nodes}')
             raise ValueError('Could not find next node in list of processed nodes')
     # Reverse the movement string, since we built it from goal to start
     return movement_string[::-1]
@@ -127,7 +145,7 @@ def pathfind_all_robots_in_region(region: region_type):
         processed_nodes: processed_nodes_dict = {}
         # Key is value of f(n) -- add robot starting point as initial unprocessed node
         unprocessed_nodes: dict[int, set[PathfindingNode]] = {
-            0: {PathfindingNode(char='@', coords=robots_to_process.pop(), parent_coords=None, cost_from_start=0, estimated_to_goal=0)}
+            0: {PathfindingNode(coords=robots_to_process.pop(), parent_coords=None, cost_from_start=0, estimated_to_goal=0)}
         }
         while unprocessed_nodes:
             # Use min(...) to pop the unprocessed node with the lowest f(n) value (or one of them at random if there are multiple) and start processing it
@@ -168,7 +186,7 @@ def pathfind_all_robots_in_region(region: region_type):
                     else:
                         print(f'COULD NOT DETERMINE MOVEMENT DIRECTION FROM {current_node.coords} TO {adjusted_coordinates}')
                         raise ValueError('Could not determine movement direction')
-                    new_node = PathfindingNode(neighbor_char, adjusted_coordinates, movement_from_parent, new_cost_from_start, 0)
+                    new_node = PathfindingNode(adjusted_coordinates, movement_from_parent, new_cost_from_start, 0)
                     unprocessed_nodes.setdefault(new_node.estimated_total_distance_to_goal, set[PathfindingNode]())
                     unprocessed_nodes.get(new_node.estimated_total_distance_to_goal, set()).add(new_node)
     return robot_paths
@@ -186,6 +204,101 @@ def part_1():
     print()
     print(f'\t\tLENGTHS MULTIPLIED: {math.prod(shortest_region_solutions)}')
 
+# === PART 02 ===
+def pathfind_unified_movement_in_region(region: region_type) -> str:
+    all_robots = set[coords_type]()
+    shelters_available = set[coords_type]()
+    # Find the coordinates of all robots (@) and all shelters (S)
+    for row in range(len(region)):
+        for col in range(len(region[0])):
+            char = region[row][col]
+            if char == '@':
+                all_robots.add((row, col))
+            elif char == 'S':
+                shelters_available.add((row, col))
+
+    # Pathfind for ALL robots at once, with unified movement
+    # Key is the SET of coordinates for all robot positions
+    processed_nodes: unified_processed_nodes_dict = {}
+    unprocessed_nodes: dict[int, set[UnifiedPathfindingNode]] = {
+        0: {UnifiedPathfindingNode(coords=all_robots, parent_coords=None, cost_from_start=0, estimated_to_goal=0)}
+    }
+    while unprocessed_nodes:
+        # Use min(...) to pop the unprocessed node with the lowest f(n) value (or one of them at random if there are multiple) and start processing it
+        lowest_value_key = min(unprocessed_nodes)
+        lowest_value_nodes = unprocessed_nodes.get(lowest_value_key)
+        if lowest_value_nodes == None:
+            raise ValueError('Should not pull None out of unprocessed node list')
+        current_node = lowest_value_nodes.pop()
+        print(f'DEPTH SO FAR: {lowest_value_key} | PULLED {current_node.coords}')
+        # Remove the key if the set is now empty so we don't try to pull from it again
+        if len(lowest_value_nodes) == 0:
+            unprocessed_nodes.pop(lowest_value_key)
+        # Add this set of coords we're about to process to the processed set so we don't re-process it
+        processed_nodes.setdefault(frozenset(current_node.coords), current_node)
+
+        # Check if we just reached a Shelter
+        current_coords = current_node.coords
+        if all(region[coords[0]][coords[1]] == 'S' for coords in current_coords):
+            # Calculate the path used to get to this point (all robots at a shelter) by tracing back up the parent nodes
+            return get_unified_path_to_node(processed_nodes, current_node)
+
+        # Process all neighbors and put them into the list of unprocessed nodes if they are valid paths
+        for idx, adjustment in enumerate(((-1,0), (1,0), (0,1), (0,-1))):
+            robots_moved = 0
+            adjusted_coordinates: unified_coords_type = set()
+            # Adjust each robot's coordinates according to movement, but only keep the movements that are valid
+            for coords in current_coords:
+                adjusted = aaw_utils.add_coords(coords, adjustment)
+                if is_valid_movement_location(adjusted, region):
+                    # This robot was able to move in the direction, apply the movement
+                    robots_moved += 1
+                    adjusted_coordinates.add(adjusted)
+                else:
+                    # Robot could not move in that direction, don't apply the movement
+                    adjusted_coordinates.add(coords)
+            # Only add this "neighbor" node to the list of nodes to check if any robots would actually move due to this instruction AND we haven't already processed it
+            if robots_moved > 0 and not processed_nodes.get(frozenset(adjusted_coordinates)):
+                # Build a new node based on the applied movement and add it to the list to process
+                # New cost is STILL just +1, because the total cost is the NUMBER OF INSTRUCTIONS, not total movement of robots!
+                new_cost_from_start = current_node.total_cost_from_start + 1
+                movement_direction = ['U', 'D', 'R', 'L'][idx]
+                movement_from_parent = (movement_direction, current_coords)
+                new_node = UnifiedPathfindingNode(adjusted_coordinates, movement_from_parent, new_cost_from_start, 0)
+                unprocessed_nodes.setdefault(new_node.estimated_total_distance_to_goal, set[UnifiedPathfindingNode]())
+                unprocessed_nodes.get(new_node.estimated_total_distance_to_goal, set()).add(new_node)
+    raise ValueError('Unable to find path to Shelter for all robots!')
+
+
+def get_unified_path_to_node(processed_nodes: unified_processed_nodes_dict, node: UnifiedPathfindingNode) -> str:
+    movement_string = ''
+    current_node = node
+    while current_node.parent_movement_and_coords is not None:
+        movement_string += current_node.parent_movement_and_coords[0]
+        next_node_coords = current_node.parent_movement_and_coords[1]
+        current_node = processed_nodes.get(frozenset(next_node_coords))
+        if current_node is None:
+            print(f'Could not find next node {next_node_coords} in list of processed nodes: {processed_nodes}')
+            raise ValueError('Could not find next node in list of processed nodes')
+    # Reverse the movement string, since we built it from goal to start
+    return movement_string[::-1]
+
+def is_valid_movement_location(coords: coords_type, region: region_type) -> bool:
+    if not coords_within_region(coords, region):
+        return False
+    return region[coords[0]][coords[1]] != '#'
+
+def part_2():
+    shortest_region_solutions: list[int] = []
+    for idx, region in enumerate(regions):
+        shortest_path: str = pathfind_unified_movement_in_region(region)
+        print(f'\t\t= REGION {idx + 1} =')
+        print(f'\t\t\tUNIFIED PATH ({len(shortest_path):3d}): {shortest_path}')
+        shortest_region_solutions.append(len(shortest_path))
+    print()
+    print(f'\t\tLENGTHS MULTIPLIED: {math.prod(shortest_region_solutions)}')
+
+
 if __name__ == "__main__":
     timer = aaw_utils.PerformanceTimer()
     print('=== Day 10: Icy Expanse ===')
@@ -199,7 +312,7 @@ if __name__ == "__main__":
     timer.checkpoint('Part 01')
 
     print('\t=== PART 02 ===')
-    # TODO Do stuff
+    part_2()
     timer.checkpoint('Part 02')
 
     timer.total()
