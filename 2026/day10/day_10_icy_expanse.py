@@ -39,7 +39,7 @@ import aaw_utils
 #       Multiply the region totals together to get the answer
 # 
 #   EDIT: Maybe try using Djikstra's algorithm first (h(n) is always 0) for simplicity? 
-#         This make it a simple breadth-first search rather than "guessing" towards the nearest goal.
+#         This makes it a simple breadth-first search rather than "guessing" towards the nearest goal.
 #         If using A*, should either make g(n) the minimum estimated cost for ALL goals, or try to ensure each robot has one single goal if possible
 # 
 #         This worked fine
@@ -54,6 +54,23 @@ import aaw_utils
 #       - There would still be only 4 "neighbors" for each node of the algorithm because all robots must move in the same direction
 #           - If ALL robots cannot move in a direction, skip it
 #           - Otherwise, the "neighbor" node is the set of points for all robots after moving the ones that are able
+#
+#   THIS WORKS, BUT ISN'T FAST FOR LARGE GRIDS OR MANY ROBOTS
+#   Try using A* algorithm? Need to be able to find a SPECIFIC goal for each robot
+#       Pattern: Robots always start in the top left and the Shelter is always in the bottom right -- scan down->right until we hit S to find the "associated" goal
+#           DON'T NEED TO DO THIS! Just store the COLUMN of all shelters and assume the first one that is >= the robot's column-position is the robot's goal
+#       It would probably be easiest to move from SETs of coordinates (robot position)
+#   IT WORKS HALLELUJAH but it's still pretty slow because the estimate is wildly off if there are a lot of obstacles in the way
+#   
+#   Plan: Stop estimating distance to goal and actually calculate number of instructions it takes to get to the goal
+#       - create a DICT of coodrdinate -> int calculations -- this will hold the ACTUAL distance from any given coordinate to the proper goal and is initially empty
+#       - Each time we need to find "distance from here to the goal":
+#           - Check and see if our "distance from here to the goal" has already been calculated by pulling the current position from this dict
+#           - If not, use the pathfinding from part 1 to calculate the optimal path from here to the goal, and store it in the dict
+#           - This way, every position in the grid has distance calculated at most ONCE, but sometimes it's not needed and isn't calculated at all
+#       - Use this information to ACCURATELY determine how far away each robot is from the goal (accounting for obstacles)
+#       - This will make the "guess" much more helpful in determining a possible "best next instruction"
+#   Could also precompute the whole grid? Not sure if that'd be 'faster'
 
 type region_type = list[list[str]]
 regions: list[region_type] = []
@@ -126,6 +143,56 @@ def get_path_to_node(processed_nodes: processed_nodes_dict, node: PathfindingNod
     # Reverse the movement string, since we built it from goal to start
     return movement_string[::-1]
 
+def part_1_dijkstra_find_shortest_path_from_coord_to_goal(region: region_type, starting_coords: coords_type) -> str:
+    # Key is coordinate of the processed node, so we can easily pull nodes out by coordinate
+    processed_nodes: processed_nodes_dict = {}
+    # Key is value of f(n) -- add robot starting point as initial unprocessed node
+    unprocessed_nodes: dict[int, set[PathfindingNode]] = {
+        0: {PathfindingNode(coords=starting_coords, parent_coords=None, cost_from_start=0, estimated_to_goal=0)}
+    }
+    while unprocessed_nodes:
+        # Use min(...) to pop the unprocessed node with the lowest f(n) value (or one of them at random if there are multiple) and start processing it
+        lowest_value_key = min(unprocessed_nodes)
+        lowest_value_nodes = unprocessed_nodes.get(lowest_value_key)
+        if lowest_value_nodes == None:
+            raise ValueError('Should not pull None out of unprocessed node list')
+        current_node = lowest_value_nodes.pop()
+        # Remove the key if the set is now empty so we don't try to pull from it again
+        if len(lowest_value_nodes) == 0:
+            unprocessed_nodes.pop(lowest_value_key)
+        processed_nodes.setdefault(current_node.coords, current_node)
+        # Check if we just reached a Shelter
+        current_coords = current_node.coords
+        if region[current_coords[0]][current_coords[1]] == 'S':
+            # Calculate the path used to get to this shelter by tracing back up the parent nodes
+            return get_path_to_node(processed_nodes, current_node)
+
+        # Process all neighbors and put them into the list of unprocessed nodes if they are valid paths
+        for adjustment in ((-1,0), (1,0), (0,1), (0,-1)):
+            adjusted_coordinates = (current_coords[0] + adjustment[0], current_coords[1] + adjustment[1])
+            if not coords_within_region(adjusted_coordinates, region) or processed_nodes.get(adjusted_coordinates):
+                continue
+            neighbor_char = region[adjusted_coordinates[0]][adjusted_coordinates[1]]
+            # Skip obstructions
+            if neighbor_char != '#':
+                # Build a new node based on this neighboring location and add it to the list to process
+                new_cost_from_start = current_node.total_cost_from_start + 1
+                if adjusted_coordinates[0] == current_node.coords[0] - 1:
+                    movement_from_parent = ('U', current_coords)
+                elif adjusted_coordinates[0] == current_node.coords[0] + 1:
+                    movement_from_parent = ('D', current_coords)
+                elif adjusted_coordinates[1] == current_node.coords[1] - 1:
+                    movement_from_parent = ('L', current_coords)
+                elif adjusted_coordinates[1] == current_node.coords[1] + 1:
+                    movement_from_parent = ('R', current_coords)
+                else:
+                    print(f'COULD NOT DETERMINE MOVEMENT DIRECTION FROM {current_node.coords} TO {adjusted_coordinates}')
+                    raise ValueError('Could not determine movement direction')
+                new_node = PathfindingNode(adjusted_coordinates, movement_from_parent, new_cost_from_start, 0)
+                unprocessed_nodes.setdefault(new_node.estimated_total_distance_to_goal, set[PathfindingNode]())
+                unprocessed_nodes.get(new_node.estimated_total_distance_to_goal, set()).add(new_node)
+    raise ValueError('Could not find path to a valid goal!')
+
 def pathfind_all_robots_in_region(region: region_type):
     robots_to_process = set[coords_type]()
     shelters_available = set[coords_type]()
@@ -141,54 +208,7 @@ def pathfind_all_robots_in_region(region: region_type):
     # Start pathfinding for each robot
     robot_paths: list[str] = []
     while robots_to_process:
-        # Key is coordinate of the processed node, so we can easily pull nodes out by coordinate
-        processed_nodes: processed_nodes_dict = {}
-        # Key is value of f(n) -- add robot starting point as initial unprocessed node
-        unprocessed_nodes: dict[int, set[PathfindingNode]] = {
-            0: {PathfindingNode(coords=robots_to_process.pop(), parent_coords=None, cost_from_start=0, estimated_to_goal=0)}
-        }
-        while unprocessed_nodes:
-            # Use min(...) to pop the unprocessed node with the lowest f(n) value (or one of them at random if there are multiple) and start processing it
-            lowest_value_key = min(unprocessed_nodes)
-            lowest_value_nodes = unprocessed_nodes.get(lowest_value_key)
-            if lowest_value_nodes == None:
-                raise ValueError('Should not pull None out of unprocessed node list')
-            current_node = lowest_value_nodes.pop()
-            # Remove the key if the set is now empty so we don't try to pull from it again
-            if len(lowest_value_nodes) == 0:
-                unprocessed_nodes.pop(lowest_value_key)
-            processed_nodes.setdefault(current_node.coords, current_node)
-            # Check if we just reached a Shelter
-            current_coords = current_node.coords
-            if region[current_coords[0]][current_coords[1]] == 'S':
-                # Calculate the path used to get to this shelter by tracing back up the parent nodes
-                robot_paths.append(get_path_to_node(processed_nodes, current_node))
-                break
-
-            # Process all neighbors and put them into the list of unprocessed nodes if they are valid paths
-            for adjustment in ((-1,0), (1,0), (0,1), (0,-1)):
-                adjusted_coordinates = (current_coords[0] + adjustment[0], current_coords[1] + adjustment[1])
-                if not coords_within_region(adjusted_coordinates, region) or processed_nodes.get(adjusted_coordinates):
-                    continue
-                neighbor_char = region[adjusted_coordinates[0]][adjusted_coordinates[1]]
-                # Skip obstructions
-                if neighbor_char != '#':
-                    # Build a new node based on this neighboring location and add it to the list to process
-                    new_cost_from_start = current_node.total_cost_from_start + 1
-                    if adjusted_coordinates[0] == current_node.coords[0] - 1:
-                        movement_from_parent = ('U', current_coords)
-                    elif adjusted_coordinates[0] == current_node.coords[0] + 1:
-                        movement_from_parent = ('D', current_coords)
-                    elif adjusted_coordinates[1] == current_node.coords[1] - 1:
-                        movement_from_parent = ('L', current_coords)
-                    elif adjusted_coordinates[1] == current_node.coords[1] + 1:
-                        movement_from_parent = ('R', current_coords)
-                    else:
-                        print(f'COULD NOT DETERMINE MOVEMENT DIRECTION FROM {current_node.coords} TO {adjusted_coordinates}')
-                        raise ValueError('Could not determine movement direction')
-                    new_node = PathfindingNode(adjusted_coordinates, movement_from_parent, new_cost_from_start, 0)
-                    unprocessed_nodes.setdefault(new_node.estimated_total_distance_to_goal, set[PathfindingNode]())
-                    unprocessed_nodes.get(new_node.estimated_total_distance_to_goal, set()).add(new_node)
+        robot_paths.append(part_1_dijkstra_find_shortest_path_from_coord_to_goal(region, robots_to_process.pop()))
     return robot_paths
 
 def part_1():
@@ -205,7 +225,14 @@ def part_1():
     print(f'\t\tLENGTHS MULTIPLIED: {math.prod(shortest_region_solutions)}')
 
 # === PART 02 ===
+# The initial empty dict of distance-to-goal calculations
+# Key is coordinates we want to start at and reach the goal
+# Value is distance to the goal
+# NOTE: This is specific to a single region, so this gets RESET when we move to a new region!
+distance_from_coords_to_goal = dict[coords_type, int]()
 def pathfind_unified_movement_in_region(region: region_type) -> str:
+    global distance_from_coords_to_goal
+    distance_from_coords_to_goal = dict[coords_type, int]()
     all_robots = set[coords_type]()
     shelters_available = set[coords_type]()
     # Find the coordinates of all robots (@) and all shelters (S)
@@ -221,7 +248,7 @@ def pathfind_unified_movement_in_region(region: region_type) -> str:
     # Key is the SET of coordinates for all robot positions
     processed_nodes: unified_processed_nodes_dict = {}
     unprocessed_nodes: dict[int, set[UnifiedPathfindingNode]] = {
-        0: {UnifiedPathfindingNode(coords=all_robots, parent_coords=None, cost_from_start=0, estimated_to_goal=0)}
+        0: {UnifiedPathfindingNode(coords=all_robots, parent_coords=None, cost_from_start=0, estimated_to_goal=get_remaining_cost_for_unified_coords(region, all_robots, shelters_available))}
     }
     while unprocessed_nodes:
         # Use min(...) to pop the unprocessed node with the lowest f(n) value (or one of them at random if there are multiple) and start processing it
@@ -230,7 +257,6 @@ def pathfind_unified_movement_in_region(region: region_type) -> str:
         if lowest_value_nodes == None:
             raise ValueError('Should not pull None out of unprocessed node list')
         current_node = lowest_value_nodes.pop()
-        print(f'DEPTH SO FAR: {lowest_value_key} | PULLED {current_node.coords}')
         # Remove the key if the set is now empty so we don't try to pull from it again
         if len(lowest_value_nodes) == 0:
             unprocessed_nodes.pop(lowest_value_key)
@@ -264,7 +290,9 @@ def pathfind_unified_movement_in_region(region: region_type) -> str:
                 new_cost_from_start = current_node.total_cost_from_start + 1
                 movement_direction = ['U', 'D', 'R', 'L'][idx]
                 movement_from_parent = (movement_direction, current_coords)
-                new_node = UnifiedPathfindingNode(adjusted_coordinates, movement_from_parent, new_cost_from_start, 0)
+                # Calculate estimated remaining cost to goal (to make this A*)
+                estimated_new_distance_to_goal = get_remaining_cost_for_unified_coords(region, adjusted_coordinates, shelters_available)
+                new_node = UnifiedPathfindingNode(adjusted_coordinates, movement_from_parent, new_cost_from_start, estimated_new_distance_to_goal)
                 unprocessed_nodes.setdefault(new_node.estimated_total_distance_to_goal, set[UnifiedPathfindingNode]())
                 unprocessed_nodes.get(new_node.estimated_total_distance_to_goal, set()).add(new_node)
     raise ValueError('Unable to find path to Shelter for all robots!')
@@ -288,13 +316,53 @@ def is_valid_movement_location(coords: coords_type, region: region_type) -> bool
         return False
     return region[coords[0]][coords[1]] != '#'
 
+def find_goal_for_coordinate(coords: coords_type, all_goals: set[coords_type]):
+    closest_goal = (0, 99999999999999999)
+    for goal in all_goals:
+        if goal[1] >= coords[1] and goal[1] < closest_goal[1]:
+            closest_goal = goal
+    if closest_goal[1] == 99999999999999999:
+        raise ValueError('Could not find closes goal')
+    return closest_goal
+
+def distance_between_coords(a: coords_type, b: coords_type) -> int:
+    row_dist = abs(a[0] - b[0])
+    col_dist = abs(a[1] - b[1])
+    return row_dist + col_dist
+
+def get_remaining_cost_for_unified_coords(region: region_type, coords: unified_coords_type, goals: set[coords_type]):
+    global distance_from_coords_to_goal
+    max_distance_to_goal = 0
+    for coord in coords:
+        # First check and see if we've ALREADY calculated the proper goal and distance to that goal from here (since it never changes)
+        distance_to_closest_goal = distance_from_coords_to_goal.get(coord)
+        if distance_to_closest_goal == None:
+            # If not, calculate it using more basic pathfinding from part 1!
+            # Calculate exact distance from here to the goal and put it in the cache so we never have to calculate it again
+            path_to_closest_goal = part_1_dijkstra_find_shortest_path_from_coord_to_goal(region, coord)
+            distance_to_closest_goal = len(path_to_closest_goal)
+            distance_from_coords_to_goal.setdefault(coord, distance_to_closest_goal)
+        max_distance_to_goal = max(max_distance_to_goal, distance_to_closest_goal)
+            
+
+    # Note: We use the MAX distance of an individual robot to the target goal, rather than the SUM, because
+    #       all robots move with each instruction, so the total distance to the goal is the number of INSTRUCTIONS
+    #       it would take to move the FARTHEST robot to its goal
+    return max_distance_to_goal
+
+    # Note: Use the MAX distance of an individual robot to the target goal, rather than the SUM, because
+    #       all robots move with each instruction, so (assuming NO obstacles are hit by ANY robots), the
+    #       distance to the goal is the number of INSTRUCTIONS it would take to move the FARTHEST robot to its goal
+
 def part_2():
     shortest_region_solutions: list[int] = []
     for idx, region in enumerate(regions):
+        region_timer = aaw_utils.PerformanceTimer()
         shortest_path: str = pathfind_unified_movement_in_region(region)
         print(f'\t\t= REGION {idx + 1} =')
         print(f'\t\t\tUNIFIED PATH ({len(shortest_path):3d}): {shortest_path}')
         shortest_region_solutions.append(len(shortest_path))
+        region_timer.checkpoint(f'\tFinished')
     print()
     print(f'\t\tLENGTHS MULTIPLIED: {math.prod(shortest_region_solutions)}')
 
