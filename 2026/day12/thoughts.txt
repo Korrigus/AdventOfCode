@@ -1,0 +1,108 @@
+INITIAL THOUGHTS:
+    Obviously we CANNOT actually expand even a small portion of the full warehouse, as there's simply too much
+    This likely requires some combination of tricks from previous days to achieve it in any reasonable time
+
+    Probably going to need to use a pathfinding algorithm (like A*) to do efficient pathfinding
+
+    First idea:
+        PRECALCULATE which "mundane" rooms connect to each other in each of the four directions, and how long those paths are (since they will always be the same)
+        Use that to PRECALCULATE the path one "recursion level" up for the same scenarios
+        Repeat this until we are at recursion level 8, then simply use this lookup table to find a valid path through (likely using pathfinding!)
+
+        For example:
+            T: 92tt9   ##.##
+               2929t   ##..#
+               TTt2T   ..#..
+               ttt29   #...#
+               99t9t   ##.##
+
+            t: t9tt9   ##.##
+               9t2tt   ##..#
+               t9t9t   ..#..
+               tt22t   #..##
+               9tt29   ##.##
+
+            If we were to place the MUNDANE Tt (T moving RIGHT to t) rooms, we would get:
+                ██.██ ██.██
+                ██..█ ██..█
+                ..█.. ..█..
+                █...█ █..██
+                ██.██ ██.██
+            Which has THREE paths through it -- starting from the TOP/LEFT/DOWN of T, moving to the DOWN direction of t:
+                ██O██ ██.██
+                ██└┐█ ██..█
+                O┐█├─ ─┐█..
+                █└┬┘█ █└┐██
+                ██O██ ██O██
+            These three paths have length:
+                TOP->DOWN:  10 ( 9 movements required from start, +1 for "moving between rooms")
+                LEFT->DOWN: 12 (11 movements required from start, +1 for "moving between rooms")
+                DOWN->DOWN: 10 ( 9 movements required from start, +1 for "moving between rooms")
+            Now we know that ANY TIME we need to move RIGHT from T to t (Tt) in the mundane level, it will take this many steps depending on where we ENTERED T from
+
+            If we calculate this for ALL POSSIBLE pairs of grid rooms, we can calculate a path through without doing any other pathfinding
+            Each calculation is KEYED on:
+                - Movement direction / orientation (e.g. Moving RIGHT from T to t means they're placed like "Tt")
+                - Source Room
+                - Source Room ENTRY direction (top/bottom/left/right)
+                - Destination Room
+                - Destination Room EXIT direction (top/bottom/left/right)
+            Each VALUE would be:
+                - The length of the path through that arrangement IF A VALID ONE EXISTS, otherwise some flag indicating no path exists
+
+            So the above example would result in these pre-calculated entries:
+                ('RIGHT', T, 'TOP',    t, 'BOTTOM') → 10
+                ('RIGHT', T, 'LEFT',   t, 'BOTTOM') → 12
+                ('RIGHT', T, 'BOTTOM', t, 'BOTTOM') → 10
+                All other configurations (e.g. KEY NOT FOUND) would return 0/None/some value that indicates there is NO path between those rooms
+
+            Similarly for the DOWN direction:
+                T  ██.██   ██O██
+                t  ██..█   ██└┐█
+                   ..█..   O┐█├O
+                   █...█   █└┬┘█
+                   ██.██   ██|██
+                         →      
+                   ██.██   ██|██
+                   ██..█   ██└┐█
+                   ..█..   ..█└O
+                   █..██   █..██
+                   ██.██   ██.██
+            These three paths have length:
+                TOP->DOWN:   12 (path is 11, +1 for moving between rooms)
+                LEFT->DOWN:  10 (path is  9, +1 for moving between rooms)
+                RIGHT->DOWN: 10 (path is  9, +1 for moving between rooms)
+            Which would result in these pre-calculated entries:
+                ('DOWN', T, 'TOP',   t, 'RIGHT') → 12
+                ('DOWN', T, 'LEFT',  t, 'RIGHT') → 10
+                ('DOWN', T, 'RIGHT', t, 'RIGHT') → 10
+                All other configurations (e.g. KEY NOT FOUND) would return 0/None/some value that indicates there is NO path between those rooms
+            
+            Now, if we wanted to find a path through the MUNDANE grid:
+                Tt
+                tT
+            We could use this full grid of tables to LOOK UP the "cost" of moving from each grid to each other grid space, and use that to pathfind from the left to the right!
+                - We MUST enter from the LEFT, so our starting room must be one of {(T, 'LEFT') or (t, 'LEFT')} (top left or bottom left space in this example)
+                - Try with (T, 'LEFT') first
+                    - Options for movement are DOWN or RIGHT
+                        - If we move DOWN, we can look up the THREE possible exits from the 't' we're moving to
+                            - ('DOWN', T, 'LEFT', t, 'LEFT')  → NO VALUE, so not a valid path
+                            - ('DOWN', T, 'LEFT', t, 'DOWN')  → OUT OF BOUNDS, so not a valid path
+                            - ('DOWN', T, 'LEFT', t, 'RIGHT') → 10, so a valid path DOES exist and it has length 10 -- THIS value is the "cost" of moving from the previous node to this node for pathfinding!
+                            - From there, our "best" option is to move from T down to t, and exit RIGHT, so our next options are:
+                                - ('RIGHT', t, 'LEFT', T, 'UP')    → <Look up the value from the calculations>
+                                - ('RIGHT', t, 'LEFT', T, 'RIGHT') → <Look up the value from the calculations>
+                                - ('RIGHT', t, 'LEFT', T, 'DOWN')  → OUT OF BOUNDS, so not a valid path
+                        - Do the same algorithm for moving RIGHT from T to t
+                - Do the same as above for starting at (t, 'LEFT') first
+            THIS CAN BE FED INTO A PATHFINDING ALGORITHM LIKE DIJKSTRA OR A*!
+                TODO - figure out what each of f(n) = g(n) + h(n) should be
+            
+            We can use then use pathfinding to find the best route though ANY mundane configuration
+
+            NOW we use THAT information to "recurse up one level", and precalculate a NEW set of path-lengths
+            Repeat until we reach the correct recursion level and return the total path length
+
+            DONE!
+
+            Hopefully it works, lmao
