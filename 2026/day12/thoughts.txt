@@ -106,3 +106,30 @@ INITIAL THOUGHTS:
             DONE!
 
             Hopefully it works, lmao
+
+
+        AFTER MORE THOUGHT:
+            - Don't need to calculate TWO full rooms, just from <ENTRANCE> of one room to the <EXIT> at another side (IF that <EXIT> is a valid path to the next room!)
+            - Don't need to PRECALCULATE EVERYTHING -- we can calculate what we need dynamically and cache it using the key-system above to skip unnecessary calcs
+                - see solution to day 10!
+            - Will need to handle MULTIPLE entrances and exits on each side once we get into recursion, with increasing numbers
+                - Total door-to-door paths = (5^rec (each entance) * (3 * 5^rec (each exit on 3 sides)))
+                - MUNDANE case is simple, only one door on each side
+                    - 3 possible paths: 1 door on entrance side, 3 doors on exit sides
+                - Recursion-level 1 case is, at worst (5^1 * 3 * 5^1) total doors (75)
+                    - 75 possible paths: 5 doors on entrance side, 15 doors on exit sides = 5 * 15
+                - Recursion-level 8 case is, at worst, 457,763,671,875 total doors!
+                    - NOT PRECALCULATABLE!!!!
+                    - If we don't PRECALCULATE everything, and just calculate as needed, hopefully MOST of them won't even be used?
+                    - We can "check" each door to see if there's a valid path between them in general to elminate as many "goal" spaces as possible (invalid transitions between rooms)
+
+        For determining if "moving from here down/left/right/up" is valid:
+            MUNDANE CASE: "is that neighbor a #"?
+            RECURSIVE CASE: "is moving from <ENTRANCE # ON SIDE OF THIS TILE> to <ANY EXIT ON OTHER TILE> possible?"
+                VERIFY THIS???? THINK IT OVER???
+            
+        ISSUES TO SOLVE / GOTCHA's:
+            CAN WE ELIMINATE THE 5^<recursion leve> SCALING OF THE ENTRANCES AND EXITS?
+                Is this ALREADY HANDLED by the recursive dynamic calculating? It "reduces the resolution" of the grid we deal with over time, as higher recursion levels get cached?
+                    THINK THROUGH with the ASSUMPTION that the shortest path in a 5x5 will ALSO carry over to all cases for the 25x25
+                    See if we can find a COUNTEREXAMPLE that would break this assumption WITHOUT changing the shortest 5x5 path

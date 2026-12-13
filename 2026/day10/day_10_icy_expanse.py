@@ -110,10 +110,10 @@ class UnifiedPathfindingNode():
     def __eq__(self, other): # type: ignore
         if not isinstance(other, UnifiedPathfindingNode):
             return False
-        return self.coords == other.coords
+        return self.coords == other.coords and self.total_cost_from_start == other.total_cost_from_start
 
     def __hash__(self):
-        return hash(self.coords)
+        return hash((self.coords, self.total_cost_from_start))
 
 def read_file(filename: str):
     global regions
@@ -128,7 +128,7 @@ def print_regions():
         print()
 
 def coords_within_region(coords: coords_type, region: region_type) -> bool:
-    return 0 <= coords[0] < len(region) and 0 <= coords[1] <= len(region[0])
+    return 0 <= coords[0] < len(region) and 0 <= coords[1] < len(region[0])
 
 def get_path_to_node(processed_nodes: processed_nodes_dict, node: PathfindingNode) -> str:
     movement_string = ''
@@ -146,6 +146,8 @@ def get_path_to_node(processed_nodes: processed_nodes_dict, node: PathfindingNod
 def part_1_dijkstra_find_shortest_path_from_coord_to_goal(region: region_type, starting_coords: coords_type) -> str:
     # Key is coordinate of the processed node, so we can easily pull nodes out by coordinate
     processed_nodes: processed_nodes_dict = {}
+    # Track the lowest cost from start to coord seen so far for every coordinate
+    best_queued_cost: dict[coords_type, int] = {starting_coords: 0}
     # Key is value of f(n) -- add robot starting point as initial unprocessed node
     unprocessed_nodes: dict[int, set[PathfindingNode]] = {
         0: {PathfindingNode(coords=starting_coords, parent_coords=None, cost_from_start=0, estimated_to_goal=0)}
@@ -159,10 +161,13 @@ def part_1_dijkstra_find_shortest_path_from_coord_to_goal(region: region_type, s
         current_node = lowest_value_nodes.pop()
         # Remove the key if the set is now empty so we don't try to pull from it again
         if len(lowest_value_nodes) == 0:
-            unprocessed_nodes.pop(lowest_value_key)
-        processed_nodes.setdefault(current_node.coords, current_node)
-        # Check if we just reached a Shelter
+            del unprocessed_nodes[lowest_value_key]
         current_coords = current_node.coords
+        # Skip this node if the coords were already processed (since that one had lower cost)
+        if current_coords in processed_nodes:
+            continue
+        processed_nodes[current_coords] = current_node
+        # Check if we just reached a Shelter
         if region[current_coords[0]][current_coords[1]] == 'S':
             # Calculate the path used to get to this shelter by tracing back up the parent nodes
             return get_path_to_node(processed_nodes, current_node)
@@ -175,6 +180,12 @@ def part_1_dijkstra_find_shortest_path_from_coord_to_goal(region: region_type, s
             neighbor_char = region[adjusted_coordinates[0]][adjusted_coordinates[1]]
             # Skip obstructions
             if neighbor_char != '#':
+                new_cost_from_start = current_node.total_cost_from_start + 1
+                # Only queue up this neighbor for processing if we haven't already queued it at an equal or lower cost
+                if new_cost_from_start >= best_queued_cost.get(adjusted_coordinates, 1_000_000_000):
+                    continue
+                best_queued_cost[adjusted_coordinates] = new_cost_from_start
+
                 # Build a new node based on this neighboring location and add it to the list to process
                 new_cost_from_start = current_node.total_cost_from_start + 1
                 if adjusted_coordinates[0] == current_node.coords[0] - 1:
@@ -189,8 +200,7 @@ def part_1_dijkstra_find_shortest_path_from_coord_to_goal(region: region_type, s
                     print(f'COULD NOT DETERMINE MOVEMENT DIRECTION FROM {current_node.coords} TO {adjusted_coordinates}')
                     raise ValueError('Could not determine movement direction')
                 new_node = PathfindingNode(adjusted_coordinates, movement_from_parent, new_cost_from_start, 0)
-                unprocessed_nodes.setdefault(new_node.estimated_total_distance_to_goal, set[PathfindingNode]())
-                unprocessed_nodes.get(new_node.estimated_total_distance_to_goal, set()).add(new_node)
+                unprocessed_nodes.setdefault(new_node.estimated_total_distance_to_goal, set()).add(new_node)
     raise ValueError('Could not find path to a valid goal!')
 
 def pathfind_all_robots_in_region(region: region_type):

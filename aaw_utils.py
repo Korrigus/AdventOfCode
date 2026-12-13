@@ -23,3 +23,7 @@ def add_coords(first: tuple[int, int], second: tuple[int, int]) -> tuple[int, in
 def subtract_coords(first: tuple[int, int], second: tuple[int, int]) -> tuple[int, int]:
     x,y = tuple(a - b for a,b in zip(first, second))
     return (x, y)
+
+def grid_distance_between_coords(first: tuple[int, int], second: tuple[int, int]) -> int:
+    difference = subtract_coords(first, second)
+    return abs(difference[0]) + abs(difference[1])
