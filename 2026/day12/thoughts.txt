@@ -133,3 +133,91 @@ INITIAL THOUGHTS:
                 Is this ALREADY HANDLED by the recursive dynamic calculating? It "reduces the resolution" of the grid we deal with over time, as higher recursion levels get cached?
                     THINK THROUGH with the ASSUMPTION that the shortest path in a 5x5 will ALSO carry over to all cases for the 25x25
                     See if we can find a COUNTEREXAMPLE that would break this assumption WITHOUT changing the shortest 5x5 path
+
+
+            For RECURSIVE levels, we can the path through any given room, from ONE of that room's start doors to ONE OTHER of that rooms' possible exit doors using
+            CACHED path information (so each door->door path is calculated exactly once)
+                - Works fine for Recursion level 1, since the "sub-resolution" is mundane
+                - Might not work for Recursion Level 2+? Do the paths through a given Room CHANGE at a new Recursion Level (meaning previous recursion information is no help)?
+
+            VERIFY:
+            - This means that the number of calcs we do now ONLY scales with recursion level, because each level multiplies the number of doors on each side of a "room" by 5
+            - Can the "shortest path through a room" at recursion level be USED in recursion level 2? Or are the paths TOTALLY DIFFERENT now?
+            
+            Haven't drawn it all out yet, but I think we'll need to keep track of which entrance/exit on a room is used for a path 
+                - e.g. (('L',3) for third door down from top corner instead of just 'L')
+            Then, for EACH path from a door to an exit that has is VALID (e.g. it's possible to get from the entrance door to that exit), we put a new "unprocessed"
+            node in the algorithm that starts at the matching entrance to that next room
+
+
+        === SECOND PLAN ===
+            For the MUNDANE level, we:
+                - Calculate the length of every possible path from door-to-door through each room (U→R, L→R, U→L, etc.)
+                - Use this as the "cost of movement" when moving through a mundane room
+            e.g. for mundane 'T', moving from LEFT to every other exit door:
+                ██O██ ██.██
+                ██└┐█ ██..█
+                S┐█├O ─┐█..
+                █└┬┘█ █└┐██
+                ██O██ ██O██
+            These three paths have length:
+                L→D: 4
+                L→R: 6
+                L→U: 8
+            Now we know that ANY TIME we need to move FROM the left door in T to any other door in T, it will take this many steps, simply using lookups
+
+            This lets us process the FIRST recursion level
+
+            For recursion levels (recursion level == R):
+                Movement from one room to another is POSSIBLE if there is any valid path from our starting door to ANY OTHER DOOR (even on the same side we're starting on!)
+                This would allow for "looping back" to another door in this room, if obstacles would require us to divert into another room to get around them:
+                e.g. Even if the from the top-left of one room to the bottom right is "blocked" within JUST that room, another might allow us to get there
+                    ██████████                        ██████████
+                    ██████   █                        ██████████
+                    S █    █  →detour to another room→  ████████
+                    █   ██████                        █ ████████
+                    ██████████                        █ ████████
+                    ██████████                        █ ████████
+                    ██████   █                        █ ████████
+                    ██████ █  ←return from other room←  ████████
+                    ██████  ██                        ██████████
+                    ███████ ██                        ██████████
+                So we would need to allow movement from the top left door to the bottom left door, even though they're on the same side of the room
+                This means that for EVERY door in a given room, we could have ((5^R * 4) - 1) doors at most
+                (e.g. for recursion level 2 (5^2 = 25 doors per side), there are 99 OTHER doors we would need to path to for JUST that door to determine possible neighbors)
+                We can speed this up using the logic above (continuing the same pathfinding run until all goals are reached OR we exhaust the paths)
+                
+                    Note: We could AVOID CACHING some exit door paths (that haven't been cached yet) by checking to see if the associatd starting door in the next room has
+                          already been cached and has NO valid paths whatsoever (it's a complete dead end)? If we ever need to know the skipped path-length though, we'd need
+                          to run pathfinding anyway -- might be most performant to just continue until the WHOLE room is parsed to avoid re-pathing whole rooms for one skipped door
+                
+                The number of doors on each side is 5^R, so we need to find what ROOM we're starting in
+                Then we can run our recursive pathfinding logic on the door in question
+
+                "Starting Door" of the room will need a unique index representing the doors being connected and the shortest path between them
+                    e.g. the form ({'L1', 'D2'}, 12345), where:
+                        - {'L1', 'D2'} is a SET representing the two doors the path traverses (1 door from the top on the left, 2 doors from the left on the bottom) 
+                        - 12345 is the LENGTH of the shortest path connecting those two doors
+                    Because the doors are a SET, we will not need to re-calculate this whenever we need to START from D2, which could cut down on calcluations (might not do much)
+                
+                From there, it's standard A* pathfinding, 
+
+            NOTE: We can calculate ALL of these in one pathfinding attempt by have EVERY door be a possible goal, and just continuing the pathfinding until we've
+                  either reached EVERY goal OR have run out of nodes (there is no valid path to the rest of the doors)! This might help a LOT when we need to pathfind
+                  from a single door to EVERY POSSIBLE DOOR on every other side of the room O(N*M) algorithm runs → O(N)
+
+            = THE PLAN =
+                Just use Dijkstra pathfiding for now (BFS), since the caching and multi-goal approaches SHOULD reduce the number of pathfinding runs dramatically.
+                    If we end up spending a LOT of time on pathfinding, maybe there's a simple/effective heuristic we can use to make it A* instead and avoid unnecessary pathing.
+
+                We START at the desired recursion level and simply start processing the shortest path to ANY of the (MANY) doors on the right side of the room.
+                We plan to STOP when we reach ANY of them, since that's the shortest path by definition, and use that as the answer to Part 1.
+                
+                We automatically DRILL DOWN to lower recursion levels as needed to determine the path from one door of a Room (like 'T') to ALL the other valid doors,
+                since the paths "inside" of the room at a given recursion level are based on the previous level.
+
+                This drills all the way down to the MUNDANE level, where we get concrete path lengths, then bubbles back up to the appropriate recursion levels,
+                with every door-to-door path being cached in memory so we never need to look it up again.
+
+                This means the FIRST few rooms will take a long time, but the pathfinding will "speed up" as door-to-door paths are cached at higher and higher 
+                recursion levels.

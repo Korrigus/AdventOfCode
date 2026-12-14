@@ -1,6 +1,7 @@
 from pathlib import Path
 import aaw_utils
 from typing import NamedTuple, Literal
+import math
 
 # Start by just doing the T grid with the mundane grids, so we get the caching working
 # 2 Concepts for things we want to "Cache" on a mundane grid:
@@ -106,7 +107,10 @@ def precalculate_mundane_pathing():
                 
 # Use A* pathfinding to find the shortest distance from one door to another door for the input room
 # Simply returns the LENGTH of that sortest path
+total_runs = 0
 def mundane_pathfinding(room: Room, start_side: direction, end_side: direction) -> int:
+    global total_runs
+    total_runs += 1
     num_grid_rows = len(room.mundane_grid)
     num_grid_cols = len(room.mundane_grid[0])
     starting_coords = room.door_coords[start_side]
@@ -164,6 +168,21 @@ def mundane_pathfinding(room: Room, start_side: direction, end_side: direction) 
     return NO_PATH
     # raise ValueError('Could not find path to a valid goal!')
 
+def recursive_pathfinding(recursion_level: int, room_str: str, starting_door: str):
+    # TODO Use pathfinding to FULLY map out the paths to all other doors from this starting door
+    # Validate that starting door is VALID for this recursion level
+    door_side, door_index = (starting_door[0:1], int(starting_door[1:]))
+    if door_index > math.pow(5, recursion_level):
+        print(f'Recived input door {starting_door} that should not exist at recursion level {recursion_level}!')
+        raise ValueError('Recived input door that should not exist at this recursion level!')
+    print(f'DOOR SIDE: {door_side} | DOOR INDEX: {door_index}')
+
+# Find the shortest path across Room T with the given level of "recursive deployments", starting at ANY LEFT door and ending at ANY RIGHT door
+def part_1(recursion_level: int):
+    # TODO Do all doors, for now test with a confirmed path to get the algorithm right
+    # TODO Use MUNDANE values for lengths of paths from door to door at recursion level 1
+    # TODO When pathfinding is FINISHED, we want to have cached the LENGTH of the path from L2(2,0) to EVERY other door (or -1 if no path exists) after ONE algorithm run
+    recursive_pathfinding(1, 'T', 'L2')
 
 if __name__ == "__main__":
     timer = aaw_utils.PerformanceTimer()
@@ -174,10 +193,23 @@ if __name__ == "__main__":
 
     print('\t=== PREPROCESSING ===')
     precalculate_mundane_pathing()
+    print(f'TOTOAL MUNDANE PATHFINDING RUNS: {total_runs}')
     timer.checkpoint('Preprocessing')
-    
+
     print('\t=== PART 01 ===')
-    # TODO Do stuff
+    # TODO Test with just recursion level 1 and a single starting door
+    # FOR TESTING:
+    #   With sample input, the shortest path in Room T from L2 (middle left door at (2, 0)) to R2 (middle right door at (2, 4)) is:
+    #       92tt9    
+    #       2929t         
+    #       TTt2T == T→T→t 2→T
+    #       ttt29        ↓ ↑
+    #       99t9t        t→2
+    #   In fact, (based on manual checking) this is the ONLY valid path to ANY other door in the room, all other doors are UNREACHABLE
+    #   Use this to verify recursion algorithm is working!
+    part_1(1)
+    # TODO Test with recursion level 2 and a single starting door, verifying it "drills down" and caches paths for R=1
+    # TODO Test with just recursion level 1 and ALL LEFT starting doors
     timer.checkpoint('Part 01')
 
     print('\t=== PART 02 ===')

@@ -1,0 +1,45 @@
+Room "T":
+
+##.##
+##..#
+..#..
+#...#
+##.##
+
+92tt9
+2929t
+TTt2T
+ttt29
+99t9t
+
+EXPANDS TO
+
+92229 92299 t9tt9 t9tt9 92229
+ttt9t 222t2 9t2tt 9t2tt ttt9t
+t2ttt 222t2 t9t9t t9t9t t2ttt
+t9t29 9t222 tt22t tt22t t9t29
+9tt9t 29229 9tt29 9tt29 9tt9t
+
+92299 92229 92299 92229 t9tt9
+222t2 ttt9t 222t2 ttt9t 9t2tt
+222t2 t2ttt 222t2 t2ttt t9t9t
+9t222 t9t29 9t222 t9t29 tt22t
+29229 9tt9t 29229 9tt9t 9tt29
+
+92tt9 92tt9 t9tt9 92299 92tt9
+2929t 2929t 9t2tt 222t2 2929t
+TTt2T TTt2T t9t9t 222t2 TTt2T
+ttt29 ttt29 tt22t 9t222 ttt29
+99t9t 99t9t 9tt29 29229 99t9t
+
+t9tt9 t9tt9 t9tt9 92299 92229
+9t2tt 9t2tt 9t2tt 222t2 ttt9t
+t9t9t t9t9t t9t9t 222t2 t2ttt
+tt22t tt22t tt22t 9t222 t9t29
+9tt29 9tt29 9tt29 29229 9tt9t
+                             
+92229 92229 t9tt9 92229 t9tt9
+ttt9t ttt9t 9t2tt ttt9t 9t2tt
+t2ttt t2ttt t9t9t t2ttt t9t9t
+t9t29 t9t29 tt22t t9t29 tt22t
+9tt9t 9tt9t 9tt29 9tt9t 9tt29
