@@ -71,8 +71,12 @@ def read_file(filename: str):
         room_label = parts[0][1:2]
         recursive_grid = parts[1].split('\n')
         mundane_grid = parts[2].split('\n')
-        room_dict.setdefault(room_label, Room(room_label, [list(item) for item in recursive_grid], [list(item) for item in mundane_grid]))
+        room = Room(room_label, [list(item) for item in recursive_grid], [list(item) for item in mundane_grid])
+        room_dict.setdefault(room_label, room)
+        if len(room.mundane_grid[0]) != len(room.mundane_grid):
+            raise ValueError("Got an unexpected non-square room!")
 
+ALL_DIRECTIONS_SET: set[direction] = {'U', 'D', 'L', 'R'}
 DIRECTIONS: tuple[tuple[direction, int, int], ...] = (
     ('U', -1,  0),
     ('D',  1,  0),
@@ -80,41 +84,41 @@ DIRECTIONS: tuple[tuple[direction, int, int], ...] = (
     ('R',  0,  1),
 )
 
+total_runs = 0
 def precalculate_mundane_pathing():
     # For now just do T for proof-of-concept
     rooms = room_dict.keys()
-    all_directions: set[direction] = {'U','D','L','R'}
     for room_str in rooms:
-        found_paths = 0
         room = room_dict[room_str]
-        # for row in room.mundane_grid:
-        #     print("".join(row))
-        for entrance in all_directions:
-            for exit in all_directions - {entrance}:
-                cache_key = MundanePathKey(room_str, frozenset({entrance, exit}))
-                if cache_key in mundane_path_cache:
-                    # We've already calculated the reverse of this path, no need to do it again
-                    continue
-                # Calculate the shortest path from door to door using pathfinding and cache it
-                shortest_path_length = mundane_pathfinding(room, entrance, exit)
-                mundane_path_cache[cache_key] = shortest_path_length
-                # print(f'Calculated shortest path in {room_str} from {entrance} -> {exit}: {shortest_path_length}')
-                if shortest_path_length > 0:
-                    found_paths += 1
-        # print(f'\t\t\tFound {found_paths} valid paths in room {room_str}')
+        for entrance in ALL_DIRECTIONS_SET:
+            # Calculate and cache the shortest paths from this door to all other doors in this room
+            mundane_pathfinding(room, entrance)
     print(f'\t\tPreprocessed {len(room_dict.keys())} Rooms!')
+    # TODO NAIVE METHOD: 216 PATHFINDING RUNS, 72 VALID PATHS OUT OF 216 POSSIBLE! TAKES ~.020s
+    #      NEWER METHOD: 108 PATHFINDING RUNS, 72 VALID PATHS OUT OF 216 POSSIBLE! TAKES ~.011s
     print(f'\t\tFound {sum(1 for path_len in mundane_path_cache.values() if path_len > 0)} valid paths out of {len(mundane_path_cache)}')
-                
+    print(f'TOTOAL PATHFINDING RUNS: {total_runs}')
+
 # Use A* pathfinding to find the shortest distance from one door to another door for the input room
 # Simply returns the LENGTH of that sortest path
-total_runs = 0
-def mundane_pathfinding(room: Room, start_side: direction, end_side: direction) -> int:
+def mundane_pathfinding(room: Room, start_side: direction) -> None:
     global total_runs
-    total_runs += 1
     num_grid_rows = len(room.mundane_grid)
     num_grid_cols = len(room.mundane_grid[0])
     starting_coords = room.door_coords[start_side]
-    goal_coords = room.door_coords[end_side]
+    # TODO Better method of "only pulling doors that we haven't already found the path to"
+    # EVERY OTHER DOOR is a goal, and we want to find a path to as many as possible
+    # Reverse the coord→door hash, so we can look up the door labels easily when we hit their coordinates
+    goal_coords: dict[coords_type, direction] = {v: k for k,v in room.door_coords.items()}
+    del goal_coords[starting_coords]
+    # Doors that have already had the reverse path calculated should not be used as goals
+    for key in mundane_path_cache.keys():
+        if key.room_label == room.label and start_side in key.doors:
+            door = set(key.doors - {start_side})
+            del goal_coords[room.door_coords[door.pop()]]
+    if not goal_coords:
+        return
+    total_runs += 1
 
     # Key is coordinate of the processed node, so we can easily pull nodes out by coordinate
     processed_nodes: dict[coords_type, PathfindingNode] = {}
@@ -128,9 +132,9 @@ def mundane_pathfinding(room: Room, start_side: direction, end_side: direction) 
     # TODO Make this a list instead of a set? Is it faster?
     unprocessed_nodes: dict[int, set[PathfindingNode]] = {
         # Add room starting point as initial unprocessed node
-        0: { PathfindingNode(coords=starting_coords,
-                             cost_from_start=0,
-                             distance_to_goal=aaw_utils.grid_distance_between_coords(starting_coords, goal_coords))}
+        # NOTE: We use Dijkstra's algorithm instead of A* (i.e. no heuristic for estimated distance to goal) because there are multiple goals
+        #       It's POSSIBLE that we could speed things up by using a heuristic when few goals remain, but that might be more complex than it's worth
+        0: { PathfindingNode(coords=starting_coords, cost_from_start=0, distance_to_goal=0)}
     }
 
     while unprocessed_nodes:
@@ -149,24 +153,35 @@ def mundane_pathfinding(room: Room, start_side: direction, end_side: direction) 
             continue
         processed_nodes[current_coords] = current_node
         # Check if we've reached the goal
-        if current_coords == goal_coords:
-            return current_node.total_cost_from_start
+        if (door_label := goal_coords.get(current_coords)) is not None:
+            # We've found one of the goals -- cache the shortest path to it that we've just found
+            cache_key = MundanePathKey(room.label, frozenset({start_side, door_label}))
+            if cache_key in mundane_path_cache:
+                # We've already calculated the reverse of this path, no need to do it again
+                raise ValueError('TRIED TO CACHE A SECOND PATH FOR A PATH ALREADY IN THE CACHE!')
+            mundane_path_cache[cache_key] = current_node.total_cost_from_start
+            # Remove the goal from the goal set, so we can easily iterate through the "no valid path" case later
+            del goal_coords[current_coords]
 
         # Process all neighbors and put them into the list of unprocessed nodes
         for _, delta_r, delta_c in DIRECTIONS:
             new_r = current_coords[0] + delta_r
             new_c = current_coords[1] + delta_c
-            if 0 <= new_r < num_grid_rows-1 and 0 <= new_c < num_grid_cols-1 and room.mundane_grid[new_r][new_c] != '#':
-                neighbor = (new_r, new_c)
+            neighbor = (new_r, new_c)
+            if 0 <= new_r < num_grid_rows and 0 <= new_c < num_grid_cols and room.mundane_grid[new_r][new_c] != '#' and neighbor not in processed_nodes:
                 new_cost_from_start = current_node.total_cost_from_start + 1
                 # Only queue up this neighbor for processing if we haven't already queued it at an equal or lower cost
                 if new_cost_from_start < best_queued_cost.get(neighbor, 1_000_000_000):
                     best_queued_cost[neighbor] = new_cost_from_start
-                    new_node = PathfindingNode(neighbor, new_cost_from_start, aaw_utils.grid_distance_between_coords(neighbor, goal_coords))
+                    new_node = PathfindingNode(coords=neighbor, cost_from_start=new_cost_from_start, distance_to_goal=0)
                     unprocessed_nodes.setdefault(new_node.total_distance_to_goal, set()).add(new_node)
-    # Just return a sentinel value if nothing could be found -- it's not possible to path between those doors in this room!
-    return NO_PATH
-    # raise ValueError('Could not find path to a valid goal!')
+    # Iterate through the doors we didn't find a valid path to
+    for door_label in goal_coords.values():
+        cache_key = MundanePathKey(room.label, frozenset({start_side, door_label}))
+        if cache_key in mundane_path_cache:
+            raise ValueError('TRIED TO CACHE "no valid path" FOR DOOR ALREADY IN CACHE!')
+        # Use a sentinel value to represent "no valid path"
+        mundane_path_cache[cache_key] = NO_PATH
 
 def recursive_pathfinding(recursion_level: int, room_str: str, starting_door: str):
     # TODO Use pathfinding to FULLY map out the paths to all other doors from this starting door
@@ -193,7 +208,6 @@ if __name__ == "__main__":
 
     print('\t=== PREPROCESSING ===')
     precalculate_mundane_pathing()
-    print(f'TOTOAL MUNDANE PATHFINDING RUNS: {total_runs}')
     timer.checkpoint('Preprocessing')
 
     print('\t=== PART 01 ===')
