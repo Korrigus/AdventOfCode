@@ -205,19 +205,98 @@ INITIAL THOUGHTS:
             NOTE: We can calculate ALL of these in one pathfinding attempt by have EVERY door be a possible goal, and just continuing the pathfinding until we've
                   either reached EVERY goal OR have run out of nodes (there is no valid path to the rest of the doors)! This might help a LOT when we need to pathfind
                   from a single door to EVERY POSSIBLE DOOR on every other side of the room O(N*M) algorithm runs → O(N)
+        
+        === More thoughts ===
+            Once we start looking at recursion levels, we can try to "eliminate" as many INPUT doors to a room as possible by eliminating the ones that 
+            will ALWAYS dead-end in the room (no other doors can be reached)
 
-            = THE PLAN =
-                Just use Dijkstra pathfiding for now (BFS), since the caching and multi-goal approaches SHOULD reduce the number of pathfinding runs dramatically.
-                    If we end up spending a LOT of time on pathfinding, maybe there's a simple/effective heuristic we can use to make it A* instead and avoid unnecessary pathing.
+            e.g. in the sample input, with T at recursion level 1, there is EXACTLY ONE valid path through the room -- from the MIDDLE LEFT door to the MIDDLE RIGHT door:
+                92tt9                                                                                                                     
+                2929t                                                                                                                     
+                TTt2T == T→T→t 2→T                                                                                                        
+                ttt29        ↓ ↑                                                                                                          
+                99t9t        t→2                                                                                                          
+            All other doors lead to paths that dead-end inside this 5x5 grid.
 
-                We START at the desired recursion level and simply start processing the shortest path to ANY of the (MANY) doors on the right side of the room.
-                We plan to STOP when we reach ANY of them, since that's the shortest path by definition, and use that as the answer to Part 1.
-                
-                We automatically DRILL DOWN to lower recursion levels as needed to determine the path from one door of a Room (like 'T') to ALL the other valid doors,
-                since the paths "inside" of the room at a given recursion level are based on the previous level.
+            This means that for recursion level 2, we can pre-emptively ELIMINATE all of those doors from any pathfinding
+            So, when considering the room T at recursion level 2 instead:
+                92tt9
+                2929t
+                TTt2T
+                ttt29
+                99t9t
+            We can eliminate ALL paths through "T" grid spaces other than that L↔R path in the middle, for ALL instances of room "T" -- because of this:
+                - 4 "starting doors" on the left are eliminated before even considering pathfiding at this level (21 possible starting doors remaining, unless others are eliminated)
+                - Any path that leads "into" T from the top or bottom is effectively treated as a "dead-end", so when we run pathfiding at THIS recursion level (level 2),
 
-                This drills all the way down to the MUNDANE level, where we get concrete path lengths, then bubbles back up to the appropriate recursion levels,
-                with every door-to-door path being cached in memory so we never need to look it up again.
+            We must keep a list of all valid paths through each room, then at the next level, we ONLY need to pathfind using the entrance/exit doors that LINE UP with
+            doors in the neighboring rooms that have paths THROUGH the room
 
-                This means the FIRST few rooms will take a long time, but the pathfinding will "speed up" as door-to-door paths are cached at higher and higher 
-                recursion levels.
+
+        ===== FINAL PLAN =====
+            Just use Dijkstra pathfiding for now (BFS), since the caching and multi-goal approaches SHOULD reduce the number of pathfinding runs dramatically.
+                If we end up spending a LOT of time on pathfinding, maybe there's a simple/effective heuristic we can use to make it A* instead and avoid unnecessary pathing
+                (e.g. "try to move as far right as possible")
+
+            We START at the mundane level (R=0) and calculate all valid paths THROUGH each room.
+
+            Then, we "build up" through each recursion level, calculating all valid paths THROUGH each room again, but using the PREVIOUS recursion level's calculated paths
+            to determine which "grid spaces" can be travelled through. This preemptively eliminates most "doors" at the higher recursion levels, assuming that many paths lead
+            to dead-ends.
+
+            Once we reach the desired recursion level, we simply do the above, and then return the shortest path for a pair of doors that includes a door on the left and the right
+
+
+        === A possible performance optimization, if above isn't enough ===
+        NOTE: Maybe do this AFTER just trying it with the unoptimized logic first to see if it's necessary? It probably will be though, lmao
+            If there is only one valid "movement path" through a grid cell, we don't need to "consider its neighbors" (which is a large part of the algorithm)?
+            If we know how much movement that grid cell takes, we can simply add it to the total movement required to reach the next decision-making point?
+            THIS IS AN INTERSECTION! (dead ends and doors also?)
+
+            e.g. with a Room like this:
+                ██.██
+                ███.█
+                ..█..
+                █...█
+                ██.██
+            The movement from the LEFT door to the intersection above the BOTTOM door is always going to be identical:
+                ██.██
+                ███.█
+                S┐█..
+                █└O.█
+                ██.██
+            This is a path that takes 3 movements to reach, so we can get from L to that intersection in "one movement" that costs 3 steps.
+            From HERE, we can reach the bottom door OR the next intersection:
+                ██.██
+                ███.█
+                S┐█O.
+                █└┬┘█
+                ██O██
+            From THERE, we can reach the right door OR the dead-end:
+                ██.██
+                ███O█
+                S┐█├O
+                █└┬┘█
+                ██O██
+            This gives us a list of "nodes" for reaching each door, where a node is either an intersection, a dead-end, or a goal door.
+            This means we process FEWER possible "nodes", since individual "mandatory" travel nodes are wrapped up into the cost of
+            "reaching the next intersection from this node"
+
+            e.g. 
+                Going from L→D is TWO nodes (one to reach the first intersection with cost 3, one to reach the bottom door)
+                instead of FOUR nodes (three mandatory 'traversal' nodes and one movement towards the door after reaching the intersection)
+                    both arrive at a cost of 4, but the improved way does it in fewer nodes
+
+                Going from L→R is THREE nodes (first intersection → second intersection → R) instead of SIX nodes
+                    both arrive at a cost of 6, but the improved way does it in fewer nodes
+
+                This reduction in nodes should only get MORE pronounced for grids that have FEW intersections.
+                After a look at the input files, this seems to be the case -- this could reduce runtime drastically
+
+            NOTE: This means that we first need to "trace" the full 5x5 grid from our starting coordinates, and keep track of the cost of moving between
+                  intersections/doors/dead-ends. This can probably be done with a ? Should still we WAY faster than running pathfinding for all
+                  combos of doors without the optimization?
+
+                  To trace and create this "compressed" map of just important intersections/doors/dead-ends: 
+                    - Start at a door, and exhaustively BFS the full reachable grid from that door (to ensure shortest paths)
+                    - Each time an INTERSECTION is reached, we "link" that intersection and the last 

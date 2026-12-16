@@ -1,3 +1,12 @@
+Recursion level 2, with 25 doors per side
+Consider door "L12" (middle door on the left edge)
+This corresponds to door "L2" of whatever room we're at in the 5x5 grid of sub-rooms
+    <current door index> % <previous num doors per side> == (12 % 5) == 2
+    So if we want to get "paths through this sub room", then we would look up
+    all paths that include "L2" in the previous recursion level's information
+
+
+
 Room "T":
 
 ##.##
