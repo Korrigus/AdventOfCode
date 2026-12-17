@@ -1,6 +1,7 @@
 from pathlib import Path
 import aaw_utils
 import math
+import collections
 
 # Start by just doing the T grid with the mundane grids, so we get the caching working
 # 2 Concepts for things we want to "Cache" on a mundane grid:
@@ -158,12 +159,11 @@ def mundane_pathfinding(room: Room, starting_door: str) -> None:
 
     # Key is value of f(n) (Total cost from start to reach this node)
     # TODO Make this a list instead of a set? Is it faster?
-    unprocessed_nodes: dict[int, set[PathfindingNode]] = {
-        # Add room starting point as initial unprocessed node
-        # NOTE: We use Dijkstra's algorithm instead of A* (i.e. no heuristic for estimated distance to goal) because there are multiple goals
-        #       It's POSSIBLE that we could speed things up by using a heuristic when few goals remain, but that might be more complex than it's worth
-        0: { PathfindingNode(coords=starting_coords, cost_from_start=0, distance_to_goal=0)}
-    }
+    unprocessed_nodes: dict[int, set[PathfindingNode]] = collections.defaultdict(set)
+    # Add room starting point as initial unprocessed node, with cost 0
+    # NOTE: We use Dijkstra's algorithm instead of A* (i.e. no heuristic for estimated distance to goal) because there are multiple goals
+    #       It's POSSIBLE that we could speed things up by using a heuristic when few goals remain, but that might be more complex than it's worth
+    unprocessed_nodes[0].add(PathfindingNode(coords=starting_coords, cost_from_start=0, distance_to_goal=0))
 
     while unprocessed_nodes:
         # Use min(...) to pop one of the unprocessed nodes with the lowest f(n) value
@@ -205,7 +205,7 @@ def mundane_pathfinding(room: Room, starting_door: str) -> None:
                 if new_cost_from_start < best_queued_cost.get(neighbor, math.inf):
                     best_queued_cost[neighbor] = new_cost_from_start
                     new_node = PathfindingNode(coords=neighbor, cost_from_start=new_cost_from_start, distance_to_goal=0)
-                    unprocessed_nodes.setdefault(new_node.total_distance_to_goal, set()).add(new_node)
+                    unprocessed_nodes[new_node.total_distance_to_goal].add(new_node)
 
 # TODO ISSUE TO SOLVE: "edge" doors are indexed based on current level, "inner" doors and pathfinding nodes are indexed based on previous level
 #                      Maybe "translate" starting door coords from current_level index to previous-level index, and ensure goal-coords are all previous-level index?
@@ -233,7 +233,7 @@ def recursive_pathfinding(recursion_level: int, room: Room, starting_door: str):
         door_coords["D_" + str(i)] = (num_grid_rows-1, grid_coord,      "D_" + str(i % num_doors_per_cell))
         door_coords["L_" + str(i)] = (grid_coord,      0,               "L_" + str(i % num_doors_per_cell))
         door_coords["R_" + str(i)] = (grid_coord,      num_grid_cols-1, "R_" + str(i % num_doors_per_cell))
-    print(f'DOOR COORDS: {door_coords}')
+    # print(f'DOOR COORDS: {door_coords}')
     
     # Doors that have already had the reverse path calculated should not be used as goals
     door_pair_path_cache = room.valid_paths_at_recursion_level[recursion_level]
@@ -249,7 +249,7 @@ def recursive_pathfinding(recursion_level: int, room: Room, starting_door: str):
     starting_coords = door_coords[starting_door]
     num_found_goals = 0
 
-    print(f'GOAL COORDS: {goal_coords}')
+    # print(f'GOAL COORDS: {goal_coords}')
 
     if not goal_coords:
         return
@@ -265,12 +265,11 @@ def recursive_pathfinding(recursion_level: int, room: Room, starting_door: str):
 
     # Key is value of f(n) (Total cost from start to reach this node)
     # TODO Make this a list instead of a set? Is it faster?
-    unprocessed_nodes: dict[int, set[RecursivePathfindingNode]] = {
-        # Add room starting point as initial unprocessed node
-        # NOTE: We use Dijkstra's algorithm instead of A* (i.e. no heuristic for estimated distance to goal) because there are multiple goals
-        #       It's POSSIBLE that we could speed things up by using a heuristic when few goals remain, but that might be more complex than it's worth
-        0: { RecursivePathfindingNode(coords=starting_coords, cost_from_start=0, distance_to_goal=0)}
-    }
+    unprocessed_nodes: dict[int, set[RecursivePathfindingNode]] = collections.defaultdict(set)
+    # Add room starting point as initial unprocessed node
+    # NOTE: We use Dijkstra's algorithm instead of A* (i.e. no heuristic for estimated distance to goal) because there are multiple goals
+    #       It's POSSIBLE that we could speed things up by using a heuristic when few goals remain, but that might be more complex than it's worth
+    unprocessed_nodes[0].add(RecursivePathfindingNode(coords=starting_coords, cost_from_start=0, distance_to_goal=0))
 
     # TODO Figure out how to handle "each side" of a doorway seam becoming two DISTINCT nodes (e.g. (1, 1, "R1") and (1, 2, "L1") are the SAME door seam :( )
     #      Could pathfind to JUST the matching door IN THIS ROOM and then use a 0-cost (or 1-cost to handle room transitions!) "seam" node 
@@ -291,7 +290,7 @@ def recursive_pathfinding(recursion_level: int, room: Room, starting_door: str):
         if current_coords in processed_nodes:
             continue
         processed_nodes[current_coords] = current_node
-        print(f'PROCESSING: {current_coords} with cost {current_node.total_distance_to_goal}')
+        # print(f'PROCESSING: {current_coords} with cost {current_node.total_distance_to_goal}')
         num_processed_nodes += 1
 
         # Check if we've reached a goal
@@ -313,15 +312,15 @@ def recursive_pathfinding(recursion_level: int, room: Room, starting_door: str):
         if 0 <= other_side_of_current_door.coords[0] < num_grid_rows and 0 <= other_side_of_current_door.coords[1] < num_grid_cols and other_side_of_current_door not in processed_nodes:
             # Only queue up this neighbor for processing if we haven't already queued it for processing at an equal or lower cost
             if other_side_of_current_door.total_cost_from_start < best_queued_cost.get(other_side_of_current_door.coords, math.inf):
-                print(f'\tADDING "OTHER SIDE" TO UNPROCESSED NODES: {other_side_of_current_door.coords} with cost {other_side_of_current_door.total_distance_to_goal}')
-                unprocessed_nodes.setdefault(other_side_of_current_door.total_distance_to_goal, set()).add(other_side_of_current_door)
+                # print(f'\tADDING "OTHER SIDE" TO UNPROCESSED NODES: {other_side_of_current_door.coords} with cost {other_side_of_current_door.total_distance_to_goal}')
+                unprocessed_nodes[other_side_of_current_door.total_distance_to_goal].add(other_side_of_current_door)
 
         # Calculate all OTHER DOORS in this room that can be pathed to from this door, using the previous recursion level's pathfinding information
         # TODO Would it speed things up to "peek through" the door and NOT consider the path through THIS room if the NEXT room is a dead-end? Pathfinding will just do that inherently 
         # TODO Get room at current coords in recursive grid
         room_in_recursive_grid = room_dict[room.recursive_grid[current_coords[0]][current_coords[1]]]
         reachable_previous_level_doors = get_paths_to_reachable_doors_at_previous_recursion_level(recursion_level, room_in_recursive_grid, current_coords[2])
-        print(f'\tREACHABLE IN PREVIOUS LEVELS: {reachable_previous_level_doors}')
+        # print(f'\tREACHABLE IN PREVIOUS LEVELS: {reachable_previous_level_doors}')
         for other_door, path_len in reachable_previous_level_doors.items():
             # Calculate other door label in THIS recursion level
             if other_door[0] in {'L', 'R'}:
@@ -348,8 +347,8 @@ def recursive_pathfinding(recursion_level: int, room: Room, starting_door: str):
                 if new_cost_from_start < best_queued_cost.get(new_coords, math.inf):
                     best_queued_cost[new_coords] = new_cost_from_start
                     new_node = RecursivePathfindingNode(coords=new_coords, cost_from_start=new_cost_from_start, distance_to_goal=0)
-                    print(f'\tADDING OTHER DOOR: {new_node.coords} with cost {new_node.total_distance_to_goal}')
-                    unprocessed_nodes.setdefault(new_node.total_distance_to_goal, set()).add(new_node)
+                    # print(f'\tADDING OTHER DOOR: {new_node.coords} with cost {new_node.total_distance_to_goal}')
+                    unprocessed_nodes[new_node.total_distance_to_goal].add(new_node)
 
         # # TODO BELOW?
         # # Calculate all "neighbors" for this node using the previous recursion level's pathing information
@@ -387,7 +386,7 @@ def get_paths_to_reachable_doors_at_previous_recursion_level(current_recursion_l
 
     # print(f'CURRENT DOOR: {door}')
     # print(f'PREVIOUS DOOR: {previous_level_door}')
-    print(f'\tPREVIOUS VALID PATHS THROUGH "{room.label}": {previous_valid_paths}')
+    # print(f'\tPREVIOUS VALID PATHS THROUGH "{room.label}": {previous_valid_paths}')
 
     reachable_doors = dict[str, int]()
     for door_pair, path_len in previous_valid_paths.items():
@@ -461,7 +460,6 @@ if __name__ == "__main__":
     timer.checkpoint('Preprocessing')
 
     print('\t=== PART 01 ===')
-    # TODO Test with just recursion level 1 and a single starting door
     # FOR TESTING:
     #   With sample input, the shortest path in Room T from L2 (middle left door at (2, 0)) to R2 (middle right door at (2, 4)) is:
     #       92tt9    
@@ -471,11 +469,22 @@ if __name__ == "__main__":
     #       99t9t        t→2
     #   In fact, (based on manual checking) this is the ONLY valid path to ANY other door in the room, all other doors are UNREACHABLE
     #   Use this to verify recursion algorithm is working!
-    room_dict['T'].valid_paths_at_recursion_level[1] = {}
-    recursive_pathfinding(1, room_dict['T'], 'L_2')
-    print(f'PATHS THROUGH "T" AT R=1: {room_dict['T'].valid_paths_at_recursion_level[1]}')
-    # TODO Test with recursion level 2 and a single starting door, verifying it "drills down" and caches paths for R=1
-    # TODO Test with just recursion level 1 and ALL LEFT starting doors
+
+    # TODO Test with recursion level 1 + 2 to verify pathfiding is working as expected
+    for i in range(1,3):
+        calculate_pathfinding_for_recursion_level(i)
+    for room in room_dict.values():
+        for i in range(1,3):
+            print(f'PATHS THROUGH "{room.label}" AT R={i}: {room.valid_paths_at_recursion_level[i]}')
+        print('---')
+
+    # TODO This takes a long time to run, even on sample input -- inspect how R=2 is doing pathfinding to ensure it's not doing more work than is necessary?
+    # for i in range(1,8):
+    #     calculate_pathfinding_for_recursion_level(i)
+    # for room in room_dict.values():
+    #     for i in range(1,9):
+    #         print(f'PATHS THROUGH "{room.label}" AT R={i}: {room.valid_paths_at_recursion_level[i]}')
+    #     print('---')
     timer.checkpoint('Part 01')
 
     print('\t=== PART 02 ===')
