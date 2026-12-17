@@ -217,6 +217,12 @@ INITIAL THOUGHTS:
                 ttt29        ↓ ↑                                                                                                          
                 99t9t        t→2                                                                                                          
             All other doors lead to paths that dead-end inside this 5x5 grid.
+            This one path has length equal to the internal paths through those INNER rooms, plus 1 for each "room seam":
+                T{L→R}x3 == 18
+                tx2 == 8
+                2x2 == 8
+                6 seams == 6
+                Total = 18 + 8 + 8 + 6 = 40
 
             This means that for recursion level 2, we can pre-emptively ELIMINATE all of those doors from any pathfinding
             So, when considering the room T at recursion level 2 instead:
