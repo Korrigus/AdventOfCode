@@ -27,16 +27,18 @@ class PathfindingNode():
         # self.hn = self.distance_to_goal
 
 class RecursivePathfindingNode():
-    def __init__(self, coords: tuple[int,int,str], cost_from_start: int, distance_to_goal: int):
+    def __init__(self, coords: tuple[int,int,str], cost_from_start: int, distance_to_goal: int, parent_room: str):
         self.coords = coords
         self.total_cost_from_start = cost_from_start
         self.distance_to_goal = distance_to_goal
         self.total_distance_to_goal = cost_from_start + distance_to_goal
+
+        self.parent_room = parent_room
         # self.fn = self.total_distance_to_goal
         # self.gn = self.total_cost_from_start
         # self.hn = self.distance_to_goal
 
-    def get_other_side_of_door(self) -> RecursivePathfindingNode:
+    def get_other_side_of_door(self, room: Room) -> RecursivePathfindingNode:
         corresponding_door = get_correspoding_next_room_door(self.coords[2])
         match self.coords[2][0]:
             case 'U':
@@ -49,7 +51,7 @@ class RecursivePathfindingNode():
                 new_coords = (self.coords[0], self.coords[1]+1, corresponding_door)
             case _:
                 raise ValueError('Unexpected door string')
-        return RecursivePathfindingNode(coords=new_coords, cost_from_start=self.total_cost_from_start + 1, distance_to_goal=0)
+        return RecursivePathfindingNode(coords=new_coords, cost_from_start=self.total_cost_from_start + 1, distance_to_goal=0, parent_room=self.parent_room)
 
 class Room():
     def __init__(self, label: str, recursive_grid: list[list[str]], mundane_grid: list[list[str]]):
@@ -80,6 +82,71 @@ class Room():
             neighbors['R'] = room_dict[self.recursive_grid[coords[0]][coords[1]+1]]
         return neighbors
 
+# Given a recursion level, allows looking up the coordinates of the outer doors of that recursion level in the
+# previous recursion-level's coordinates (for pathfinding)
+# e.g. door_coords = DoorLookupCache(2) # 25 doors per outer edge
+#      door_coords['L_6'] → (1, 0, 'L_1') # The 7th door down on the left edge is the 2nd door down on the left side of the sub-room at row=1,col=0
+class DoorLookupCache:
+    def __init__(self, recursion_level: int):
+        self.last_grid_idx = grid_size - 1
+        self.num_doors_per_cell = int(math.pow(grid_size, recursion_level - 1))
+
+    def __getitem__(self, key: str) -> recursive_coords_type:
+        # keys of format "<door side>_<door num (from 0)>" "L_123", "U_2", "D_0", etc.
+        door_side = key[0]
+        door_idx = int(key[2:])
+        # e.g. If 5 doors per cell, 12→2,3 | 16→3,2
+        grid_idx_of_subroom, door_idx_in_subroom = divmod(door_idx, self.num_doors_per_cell)
+        door_label_within_subroom = f"{door_side}_{door_idx_in_subroom}"
+        if door_side == "U":
+            return (0, grid_idx_of_subroom, door_label_within_subroom)
+        elif door_side == "D":
+            return (self.last_grid_idx, grid_idx_of_subroom, door_label_within_subroom)
+        elif door_side == "L":
+            return (grid_idx_of_subroom, 0, door_label_within_subroom)
+        return (grid_idx_of_subroom, self.last_grid_idx, door_label_within_subroom)
+
+class GoalLookupCache:
+    def __init__(self, recursion_level: int, excluded_doors: set[str]):
+        self.last_grid_idx = grid_size - 1
+        self.num_doors_per_side = int(math.pow(grid_size, recursion_level))
+        self.num_doors_per_cell = self.num_doors_per_side // grid_size
+        self.excluded_doors = excluded_doors
+        self.total_possible_goals = (4 * self.num_doors_per_side) - len(excluded_doors)
+
+    def _coord_to_door_label(self, coord: recursive_coords_type) -> str | None:
+        row, col, door_label = coord
+        door_side, door_idx = door_label[0], int(door_label[2:])
+        # Verify the coordinate actually lies on the outer edges of the grid (all goals are on the outer edges)
+        if door_side == "U" and row == 0:
+            grid_coord = col
+        elif door_side == "D" and row == self.last_grid_idx:
+            grid_coord = col
+        elif door_side == "L" and col == 0:
+            grid_coord = row
+        elif door_side == "R" and col == self.last_grid_idx:
+            grid_coord = row
+        else:
+            return None
+
+        # "2nd top door in the 3rd room over" with 5 doors per room == 12th door
+        next_level_door_idx = (grid_coord * self.num_doors_per_cell) + door_idx
+        if not (0 <= next_level_door_idx < self.num_doors_per_side) or not (0 <= door_idx < self.num_doors_per_cell):
+            raise ValueError("Unexpected mismatch calculating Goal coordinates of door")
+            return None
+        
+        door = f"{door_side}_{next_level_door_idx}"
+        return None if door in self.excluded_doors else door
+
+    def __contains__(self, coord: recursive_coords_type) -> bool:
+        return self._coord_to_door_label(coord) is not None
+
+    def __getitem__(self, coord: recursive_coords_type) -> str | None:
+        return self._coord_to_door_label(coord)
+    
+    def get(self, coord: recursive_coords_type) -> str | None:
+        return self._coord_to_door_label(coord)
+            
 num_pathfinding_runs = 0
 num_processed_nodes = 0
 ALL_DIRECTIONS_SET: set[str] = {'U', 'D', 'L', 'R'}
@@ -113,7 +180,7 @@ def calculate_pathfinding_for_recursion_level(recursion_level: int):
                 right_room = room_dict[room.recursive_grid[i][grid_size-1]]
                 top_room = room_dict[room.recursive_grid[0][i]]
                 bottom_room = room_dict[room.recursive_grid[grid_size-1][i]]
-                for door_label, sub_room in (('L', left_room), ('R', right_room), ('T', top_room), ('B', bottom_room)):
+                for door_label, sub_room in (('L', left_room), ('R', right_room), ('U', top_room), ('D', bottom_room)):
                     valid_paths = sub_room.valid_paths_at_recursion_level[recursion_level-1]
                     # print(f'\tPATHS THROUGH "{sub_room.label}": {valid_paths}')
                     for door_pair in valid_paths:
@@ -250,24 +317,12 @@ def mundane_pathfinding(room: Room, starting_door: str) -> None:
 # starting_door is of format "L_15", "R_47", etc.
 def recursive_pathfinding(recursion_level: int, room: Room, starting_door: str):
     global num_pathfinding_runs, num_processed_nodes
-    num_doors_per_side = int(math.pow(grid_size, recursion_level))
-    num_doors_per_cell = num_doors_per_side // grid_size
 
     # TODO examine previous recursion-level's pathing information and return early if there is NO valid through the room from the starting door
     # print(f'Pathfinding through room "{room.label}" from door {starting_door}')
 
     # Calculate the grid coordinates of all doors around the edge of the room
-    door_timer = aaw_utils.PerformanceTimer()
-    total_timer = aaw_utils.PerformanceTimer()
-    door_coords: dict[str, recursive_coords_type] = {}
-    for i in range(num_doors_per_side):
-        grid_coord = i // num_doors_per_cell
-        door_coords["U_" + str(i)] = (0,           grid_coord,  "U_" + str(i % num_doors_per_cell))
-        door_coords["D_" + str(i)] = (grid_size-1, grid_coord,  "D_" + str(i % num_doors_per_cell))
-        door_coords["L_" + str(i)] = (grid_coord,  0,           "L_" + str(i % num_doors_per_cell))
-        door_coords["R_" + str(i)] = (grid_coord,  grid_size-1, "R_" + str(i % num_doors_per_cell))
-    door_timer.checkpoint('Door Coords')
-    # print(f'DOOR COORDS: {door_coords}')
+    door_coords = DoorLookupCache(recursion_level)
     
     # Doors that have already had the reverse path calculated should not be used as goals
     door_pair_path_cache = room.valid_paths_at_recursion_level[recursion_level]
@@ -276,20 +331,16 @@ def recursive_pathfinding(recursion_level: int, room: Room, starting_door: str):
         if starting_door in door_pair:
             (a,b) = door_pair
             already_pathed_doors.add(b if a == starting_door else a)
+    # The starting door is also not a valid goal
+    already_pathed_doors.add(starting_door)
     # Reverse the coord→door hash, so we can look up the door labels easily when we hit their coordinates
-    goal_timer = aaw_utils.PerformanceTimer()
-    goal_coords: dict[recursive_coords_type, str] = {v: k for k,v in door_coords.items() if k != starting_door and k not in already_pathed_doors}
-    goal_timer.checkpoint('Goal Coords')
-    # TODO Just assume ANY space on the EDGE of the grid is a door?
+    goal_coords = GoalLookupCache(recursion_level, already_pathed_doors)
     # EVERY OTHER DOOR is a goal, and we want to find a path to as many as possible, so make them all goals
     starting_coords = door_coords[starting_door]
     num_found_goals = 0
 
-    # print(f'GOAL COORDS: {goal_coords}')
-
     if not goal_coords:
         print(f'Already calculated all paths to/from this door!')
-        total_timer.checkpoint('Full Run')
         return
     num_pathfinding_runs += 1
 
@@ -307,7 +358,7 @@ def recursive_pathfinding(recursion_level: int, room: Room, starting_door: str):
     # Add room starting point as initial unprocessed node
     # NOTE: We use Dijkstra's algorithm instead of A* (i.e. no heuristic for estimated distance to goal) because there are multiple goals
     #       It's POSSIBLE that we could speed things up by using a heuristic when few goals remain, but that might be more complex than it's worth
-    unprocessed_nodes[0].add(RecursivePathfindingNode(coords=starting_coords, cost_from_start=0, distance_to_goal=0))
+    unprocessed_nodes[0].add(RecursivePathfindingNode(coords=starting_coords, cost_from_start=0, distance_to_goal=0, parent_room=''))
 
     # TODO Figure out how to handle "each side" of a doorway seam becoming two DISTINCT nodes (e.g. (1, 1, "R1") and (1, 2, "L1") are the SAME door seam :( )
     #      Could pathfind to JUST the matching door IN THIS ROOM and then use a 0-cost (or 1-cost to handle room transitions!) "seam" node 
@@ -338,20 +389,21 @@ def recursive_pathfinding(recursion_level: int, room: Room, starting_door: str):
             if door_pair in door_pair_path_cache:
                 raise ValueError('TRIED TO CACHE A SECOND PATH FOR A PATH ALREADY IN THE CACHE!')
             door_pair_path_cache[door_pair] = current_node.total_cost_from_start
+            # print(f'R={recursion_level} GOT THROUGH ROOM "{room.label}" FROM {starting_door} USING {current_node.parent_room[::-1]}')
             # Track how many goals we've found so far so we can stop early if we hit all of them
             num_found_goals += 1
-            if num_found_goals == len(goal_coords):
+            if num_found_goals == goal_coords.total_possible_goals:
                 print(f'FOUND ALL GOALS')
-                total_timer.checkpoint('Full Run')
                 return
 
         # Add the "other side" of this door as a neighbor node with +1 cost to simulate "stepping through" the door
-        other_side_of_current_door = current_node.get_other_side_of_door()
+        other_side_of_current_door = current_node.get_other_side_of_door(room)
         # Only do this if the "other side" of the door is in the grid
-        if 0 <= other_side_of_current_door.coords[0] < grid_size and 0 <= other_side_of_current_door.coords[1] < grid_size and other_side_of_current_door not in processed_nodes:
+        if 0 <= other_side_of_current_door.coords[0] < grid_size and 0 <= other_side_of_current_door.coords[1] < grid_size and other_side_of_current_door.coords not in processed_nodes:
             # Only queue up this neighbor for processing if we haven't already queued it for processing at an equal or lower cost
             if other_side_of_current_door.total_cost_from_start < best_queued_cost.get(other_side_of_current_door.coords, math.inf):
                 # print(f'\tADDING "OTHER SIDE" TO UNPROCESSED NODES: {other_side_of_current_door.coords} with cost {other_side_of_current_door.total_distance_to_goal}')
+                best_queued_cost[other_side_of_current_door.coords] = other_side_of_current_door.total_cost_from_start
                 unprocessed_nodes[other_side_of_current_door.total_distance_to_goal].add(other_side_of_current_door)
 
         # Calculate all OTHER DOORS in this room that can be pathed to from this door, using the previous recursion level's pathfinding information
@@ -385,10 +437,9 @@ def recursive_pathfinding(recursion_level: int, room: Room, starting_door: str):
                 # Only queue up this neighbor for processing if we haven't already queued it at an equal or lower cost
                 if new_cost_from_start < best_queued_cost.get(new_coords, math.inf):
                     best_queued_cost[new_coords] = new_cost_from_start
-                    new_node = RecursivePathfindingNode(coords=new_coords, cost_from_start=new_cost_from_start, distance_to_goal=0)
+                    new_node = RecursivePathfindingNode(coords=new_coords, cost_from_start=new_cost_from_start, distance_to_goal=0, parent_room=(current_node.parent_room + room.recursive_grid[new_coords[0]][new_coords[1]]))
                     # print(f'\tADDING OTHER DOOR: {new_node.coords} with cost {new_node.total_distance_to_goal}')
                     unprocessed_nodes[new_node.total_distance_to_goal].add(new_node)
-    total_timer.checkpoint('Full Run')
 
         # # TODO BELOW?
         # # Calculate all "neighbors" for this node using the previous recursion level's pathing information
@@ -497,8 +548,8 @@ if __name__ == "__main__":
     timer = aaw_utils.PerformanceTimer()
     print('=== Day 12: Unfathomable Workshop ===')
     script_dir = Path(__file__).resolve().parent
-    # read_file(f"{script_dir}/input.txt")
-    read_file(f"{script_dir}/sample_input.txt")
+    read_file(f"{script_dir}/input.txt")
+    # read_file(f"{script_dir}/sample_input.txt")
 
     print('\t=== PREPROCESSING ===')
     calculate_pathfinding_for_recursion_level(0)
@@ -522,7 +573,7 @@ if __name__ == "__main__":
         timer.checkpoint(f'Calculating R={i}')
         print('---')
     for room in room_dict.values():
-        for i in range(1, desired_recursion_level+1):
+        for i in range(0, desired_recursion_level+1):
             print(f'PATHS THROUGH "{room.label}" AT R={i}: {room.valid_paths_at_recursion_level[i]}')
         print('---')
 
