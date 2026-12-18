@@ -1,0 +1,459 @@
+=== Day 12: Unfathomable Workshop ===
+        === PREPROCESSING ===
+                Preprocessed 36 Rooms at recursion level 0!
+                        Found 72 valid paths out of 216!
+                        TOTAL PATHFINDING RUNS: 141
+                        TOTAL PROCESSED NODES:  12503
+                Preprocessing Runtime: 0.0143 seconds
+        === PART 01 ===
+                Preprocessed 36 Rooms at recursion level 1!
+                        Found 72 valid paths out of 102600!
+                        TOTAL PATHFINDING RUNS: 144
+                        TOTAL PROCESSED NODES:  58504
+                Calculating R=1 Runtime: 0.1775 seconds
+---
+                Preprocessed 36 Rooms at recursion level 2!
+                        Found 72 valid paths out of 37506456!
+                        TOTAL PATHFINDING RUNS: 144
+                        TOTAL PROCESSED NODES:  58504
+                Calculating R=2 Runtime: 0.1894 seconds
+---
+                Preprocessed 36 Rooms at recursion level 3!
+                        Found 72 valid paths out of 13548719880!
+                        TOTAL PATHFINDING RUNS: 144
+                        TOTAL PROCESSED NODES:  58504
+                Calculating R=3 Runtime: 0.1880 seconds
+---
+                Preprocessed 36 Rooms at recursion level 4!
+                        Found 72 valid paths out of 4891256772696!
+                        TOTAL PATHFINDING RUNS: 144
+                        TOTAL PROCESSED NODES:  58504
+                Calculating R=4 Runtime: 0.1956 seconds
+---
+                Preprocessed 36 Rooms at recursion level 5!
+                        Found 72 valid paths out of 1765746903967560!
+                        TOTAL PATHFINDING RUNS: 144
+                        TOTAL PROCESSED NODES:  58504
+                Calculating R=5 Runtime: 0.1960 seconds
+---
+                Preprocessed 36 Rooms at recursion level 6!
+                        Found 72 valid paths out of 637434693303750936!
+                        TOTAL PATHFINDING RUNS: 144
+                        TOTAL PROCESSED NODES:  58504
+                Calculating R=6 Runtime: 0.2015 seconds
+---
+                Preprocessed 36 Rooms at recursion level 7!
+                        Found 72 valid paths out of 230113925441111861640!
+                        TOTAL PATHFINDING RUNS: 144
+                        TOTAL PROCESSED NODES:  58504
+                Calculating R=7 Runtime: 0.1952 seconds
+---
+                Preprocessed 36 Rooms at recursion level 8!
+                        Found 72 valid paths out of 83071127106252079753176!
+                        TOTAL PATHFINDING RUNS: 144
+                        TOTAL PROCESSED NODES:  58504
+                Calculating R=8 Runtime: 0.1971 seconds
+---
+                Preprocessed 36 Rooms at recursion level 9!
+                        Found 72 valid paths out of 29988676885775204047218120!
+                        TOTAL PATHFINDING RUNS: 144
+                        TOTAL PROCESSED NODES:  58504
+                Calculating R=9 Runtime: 0.1941 seconds
+---
+PATHS THROUGH "W" AT R=0: {frozenset({'R_0', 'L_0'}): 34}
+PATHS THROUGH "W" AT R=1: {frozenset({'R_9', 'L_9'}): 1020}
+PATHS THROUGH "W" AT R=2: {frozenset({'R_180', 'L_180'}): 30574}
+PATHS THROUGH "W" AT R=3: {frozenset({'R_3429', 'L_3429'}): 932044}
+PATHS THROUGH "W" AT R=4: {frozenset({'L_65160', 'R_65160'}): 28377612}
+PATHS THROUGH "W" AT R=5: {frozenset({'L_1238049', 'R_1238049'}): 864137166}
+PATHS THROUGH "W" AT R=6: {frozenset({'L_23522940', 'R_23522940'}): 26317547954}
+PATHS THROUGH "W" AT R=7: {frozenset({'L_446935869', 'R_446935869'}): 801535497884}
+PATHS THROUGH "W" AT R=8: {frozenset({'R_8491781520', 'L_8491781520'}): 24411677547860}
+PATHS THROUGH "W" AT R=9: {frozenset({'R_161343848889', 'L_161343848889'}): 743485135684376}
+---
+PATHS THROUGH "t" AT R=0: {frozenset({'R_0', 'U_0'}): 30, frozenset({'U_0', 'L_0'}): 34, frozenset({'R_0', 'L_0'}): 26}
+PATHS THROUGH "t" AT R=1: {frozenset({'U_9', 'L_9'}): 872, frozenset({'U_9', 'R_9'}): 1012, frozenset({'R_9', 'L_9'}): 892}
+PATHS THROUGH "t" AT R=2: {frozenset({'R_180', 'L_180'}): 27452, frozenset({'R_180', 'U_180'}): 31678, frozenset({'L_180', 'U_180'}): 27010}
+PATHS THROUGH "t" AT R=3: {frozenset({'R_3429', 'L_3429'}): 838608, frozenset({'R_3429', 'U_3429'}): 967328, frozenset({'L_3429', 'U_3429'}): 830232}
+PATHS THROUGH "t" AT R=4: {frozenset({'U_65160', 'L_65160'}): 25298274, frozenset({'U_65160', 'R_65160'}): 29481458, frozenset({'L_65160', 'R_65160'}): 25562496}
+PATHS THROUGH "t" AT R=5: {frozenset({'L_1238049', 'U_1238049'}): 770368326, frozenset({'L_1238049', 'R_1238049'}): 778403332, frozenset({'U_1238049', 'R_1238049'}): 897802864}
+PATHS THROUGH "t" AT R=6: {frozenset({'L_23522940', 'U_23522940'}): 23462824208, frozenset({'L_23522940', 'R_23522940'}): 23708177046, frozenset({'R_23522940', 'U_23522940'}): 27343647382}
+PATHS THROUGH "t" AT R=7: {frozenset({'L_446935869', 'U_446935869'}): 714583787642, frozenset({'L_446935869', 'R_446935869'}): 722056923346, frozenset({'U_446935869', 'R_446935869'}): 832778781778}
+PATHS THROUGH "t" AT R=8: {frozenset({'R_8491781520', 'L_8491781520'}): 21991077080228, frozenset({'R_8491781520', 'U_8491781520'}): 25363183529598, frozenset({'U_8491781520', 'L_8491781520'}): 21763432148454}
+PATHS THROUGH "t" AT R=9: {frozenset({'R_161343848889', 'L_161343848889'}): 669763075750808, frozenset({'R_161343848889', 'U_161343848889'}): 772464224612084, frozenset({'L_161343848889', 'U_161343848889'}): 662829804440402}
+---
+PATHS THROUGH "m" AT R=0: {frozenset({'R_0', 'D_0'}): 30}
+PATHS THROUGH "m" AT R=1: {frozenset({'R_9', 'D_9'}): 962}
+PATHS THROUGH "m" AT R=2: {frozenset({'R_180', 'D_180'}): 29838}
+PATHS THROUGH "m" AT R=3: {frozenset({'R_3429', 'D_3429'}): 906872}
+PATHS THROUGH "m" AT R=4: {frozenset({'D_65160', 'R_65160'}): 27606664}
+PATHS THROUGH "m" AT R=5: {frozenset({'D_1238049', 'R_1238049'}): 840867118}
+PATHS THROUGH "m" AT R=6: {frozenset({'R_23522940', 'D_23522940'}): 25609140624}
+PATHS THROUGH "m" AT R=7: {frozenset({'R_446935869', 'D_446935869'}): 779955088354}
+PATHS THROUGH "m" AT R=8: {frozenset({'R_8491781520', 'D_8491781520'}): 23754425300662}
+PATHS THROUGH "m" AT R=9: {frozenset({'D_161343848889', 'R_161343848889'}): 723467830328792}
+---
+PATHS THROUGH "w" AT R=0: {frozenset({'R_0', 'U_0'}): 38, frozenset({'U_0', 'L_0'}): 38, frozenset({'R_0', 'L_0'}): 26}
+PATHS THROUGH "w" AT R=1: {frozenset({'U_9', 'L_9'}): 1062, frozenset({'U_9', 'R_9'}): 1218, frozenset({'R_9', 'L_9'}): 1078}
+PATHS THROUGH "w" AT R=2: {frozenset({'R_180', 'L_180'}): 32086, frozenset({'R_180', 'U_180'}): 36790, frozenset({'L_180', 'U_180'}): 32440}
+PATHS THROUGH "w" AT R=3: {frozenset({'R_3429', 'L_3429'}): 991088, frozenset({'R_3429', 'U_3429'}): 1125514, frozenset({'L_3429', 'U_3429'}): 994324}
+PATHS THROUGH "w" AT R=4: {frozenset({'U_65160', 'L_65160'}): 30259494, frozenset({'U_65160', 'R_65160'}): 34288778, frozenset({'L_65160', 'R_65160'}): 30135092}
+PATHS THROUGH "w" AT R=5: {frozenset({'L_1238049', 'R_1238049'}): 917850744, frozenset({'L_1238049', 'U_1238049'}): 921682186, frozenset({'U_1238049', 'R_1238049'}): 1044038628}
+PATHS THROUGH "w" AT R=6: {frozenset({'L_23522940', 'R_23522940'}): 27954245336, frozenset({'L_23522940', 'U_23522940'}): 28071275198, frozenset({'R_23522940', 'U_23522940'}): 31797481618}
+PATHS THROUGH "w" AT R=7: {frozenset({'L_446935869', 'R_446935869'}): 851385202884, frozenset({'L_446935869', 'U_446935869'}): 854949072788, frozenset({'U_446935869', 'R_446935869'}): 968430937874}
+PATHS THROUGH "w" AT R=8: {frozenset({'R_8491781520', 'L_8491781520'}): 25929887621264, frozenset({'R_8491781520', 'U_8491781520'}): 29494612329850, frozenset({'U_8491781520', 'L_8491781520'}): 26038395407458}
+PATHS THROUGH "w" AT R=9: {frozenset({'R_161343848889', 'L_161343848889'}): 789723925400720, frozenset({'R_161343848889', 'U_161343848889'}): 898291575411444, frozenset({'L_161343848889', 'U_161343848889'}): 793028758075942}
+---
+PATHS THROUGH "v" AT R=0: {frozenset({'U_0', 'L_0'}): 30}
+PATHS THROUGH "v" AT R=1: {frozenset({'U_9', 'L_9'}): 946}
+PATHS THROUGH "v" AT R=2: {frozenset({'L_180', 'U_180'}): 29304}
+PATHS THROUGH "v" AT R=3: {frozenset({'L_3429', 'U_3429'}): 893098}
+PATHS THROUGH "v" AT R=4: {frozenset({'U_65160', 'L_65160'}): 27182744}
+PATHS THROUGH "v" AT R=5: {frozenset({'L_1238049', 'U_1238049'}): 828046096}
+PATHS THROUGH "v" AT R=6: {frozenset({'L_23522940', 'U_23522940'}): 25219080668}
+PATHS THROUGH "v" AT R=7: {frozenset({'L_446935869', 'U_446935869'}): 768073069664}
+PATHS THROUGH "v" AT R=8: {frozenset({'U_8491781520', 'L_8491781520'}): 23392531674822}
+PATHS THROUGH "v" AT R=9: {frozenset({'L_161343848889', 'U_161343848889'}): 712445809543624}
+---
+PATHS THROUGH "p" AT R=0: {frozenset({'R_0', 'D_0'}): 30}
+PATHS THROUGH "p" AT R=1: {frozenset({'R_9', 'D_9'}): 1044}
+PATHS THROUGH "p" AT R=2: {frozenset({'R_180', 'D_180'}): 30792}
+PATHS THROUGH "p" AT R=3: {frozenset({'R_3429', 'D_3429'}): 940206}
+PATHS THROUGH "p" AT R=4: {frozenset({'D_65160', 'R_65160'}): 28670948}
+PATHS THROUGH "p" AT R=5: {frozenset({'D_1238049', 'R_1238049'}): 872949802}
+PATHS THROUGH "p" AT R=6: {frozenset({'R_23522940', 'D_23522940'}): 26586569952}
+PATHS THROUGH "p" AT R=7: {frozenset({'R_446935869', 'D_446935869'}): 809729285706}
+PATHS THROUGH "p" AT R=8: {frozenset({'R_8491781520', 'D_8491781520'}): 24661197972514}
+PATHS THROUGH "p" AT R=9: {frozenset({'D_161343848889', 'R_161343848889'}): 751084664726256}
+---
+PATHS THROUGH "G" AT R=0: {frozenset({'R_0', 'U_0'}): 26, frozenset({'U_0', 'L_0'}): 26, frozenset({'D_0', 'U_0'}): 26, frozenset({'R_0', 'D_0'}): 26, frozenset({'D_0', 'L_0'}): 30, frozenset({'R_0', 'L_0'}): 30}
+PATHS THROUGH "G" AT R=1: {frozenset({'U_9', 'R_9'}): 884, frozenset({'U_9', 'D_9'}): 966, frozenset({'U_9', 'L_9'}): 1032, frozenset({'R_9', 'D_9'}): 872, frozenset({'R_9', 'L_9'}): 938, frozenset({'D_9', 'L_9'}): 950}
+PATHS THROUGH "G" AT R=2: {frozenset({'R_180', 'U_180'}): 26778, frozenset({'R_180', 'D_180'}): 27450, frozenset({'R_180', 'L_180'}): 28116, frozenset({'L_180', 'D_180'}): 28696, frozenset({'L_180', 'U_180'}): 30020, frozenset({'U_180', 'D_180'}): 29354}
+PATHS THROUGH "G" AT R=3: {frozenset({'R_3429', 'U_3429'}): 814526, frozenset({'R_3429', 'D_3429'}): 839214, frozenset({'R_3429', 'L_3429'}): 858598, frozenset({'D_3429', 'L_3429'}): 883432, frozenset({'D_3429', 'U_3429'}): 899700, frozenset({'L_3429', 'U_3429'}): 919084}
+PATHS THROUGH "G" AT R=4: {frozenset({'D_65160', 'R_65160'}): 25511730, frozenset({'D_65160', 'L_65160'}): 26847248, frozenset({'D_65160', 'U_65160'}): 27367838, frozenset({'U_65160', 'R_65160'}): 24803890, frozenset({'U_65160', 'L_65160'}): 27974116, frozenset({'L_65160', 'R_65160'}): 26118008}
+PATHS THROUGH "G" AT R=5: {frozenset({'L_1238049', 'R_1238049'}): 795610254, frozenset({'L_1238049', 'D_1238049'}): 817658020, frozenset({'L_1238049', 'U_1238049'}): 852090596, frozenset({'U_1238049', 'R_1238049'}): 755614542, frozenset({'D_1238049', 'U_1238049'}): 833536956, frozenset({'D_1238049', 'R_1238049'}): 777056614}
+PATHS THROUGH "G" AT R=6: {frozenset({'L_23522940', 'R_23522940'}): 24231325216, frozenset({'L_23522940', 'D_23522940'}): 24903293516, frozenset({'L_23522940', 'U_23522940'}): 25951637182, frozenset({'R_23522940', 'U_23522940'}): 23013002216, frozenset({'R_23522940', 'D_23522940'}): 23666298778, frozenset({'U_23522940', 'D_23522940'}): 25386610744}
+PATHS THROUGH "G" AT R=7: {frozenset({'L_446935869', 'R_446935869'}): 737989937006, frozenset({'L_446935869', 'D_446935869'}): 758451083782, frozenset({'L_446935869', 'U_446935869'}): 790379949298, frozenset({'U_446935869', 'R_446935869'}): 700886042108, frozenset({'U_446935869', 'D_446935869'}): 773172958484, frozenset({'R_446935869', 'D_446935869'}): 720782946192}
+PATHS THROUGH "G" AT R=8: {frozenset({'R_8491781520', 'U_8491781520'}): 21346286195430, frozenset({'R_8491781520', 'D_8491781520'}): 21952266577968, frozenset({'R_8491781520', 'L_8491781520'}): 22476332737970, frozenset({'U_8491781520', 'D_8491781520'}): 23547859281280, frozenset({'U_8491781520', 'L_8491781520'}): 24071925441282, frozenset({'L_8491781520', 'D_8491781520'}): 23099496334060}
+PATHS THROUGH "G" AT R=9: {frozenset({'D_161343848889', 'R_161343848889'}): 668580958862644, frozenset({'D_161343848889', 'L_161343848889'}): 703521091819148, frozenset({'D_161343848889', 'U_161343848889'}): 717176310598046, frozenset({'R_161343848889', 'U_161343848889'}): 650125169065178, frozenset({'R_161343848889', 'L_161343848889'}): 684542135139824, frozenset({'L_161343848889', 'U_161343848889'}): 733137486875226}
+---
+PATHS THROUGH "N" AT R=0: {frozenset({'D_0', 'U_0'}): 34, frozenset({'R_0', 'U_0'}): 34, frozenset({'R_0', 'D_0'}): 26}
+PATHS THROUGH "N" AT R=1: {frozenset({'U_9', 'R_9'}): 860, frozenset({'U_9', 'D_9'}): 1024, frozenset({'R_9', 'D_9'}): 930}
+PATHS THROUGH "N" AT R=2: {frozenset({'R_180', 'U_180'}): 27242, frozenset({'R_180', 'D_180'}): 29384, frozenset({'U_180', 'D_180'}): 31756}
+PATHS THROUGH "N" AT R=3: {frozenset({'R_3429', 'U_3429'}): 823584, frozenset({'R_3429', 'D_3429'}): 892898, frozenset({'D_3429', 'U_3429'}): 960708}
+PATHS THROUGH "N" AT R=4: {frozenset({'D_65160', 'R_65160'}): 27158044, frozenset({'D_65160', 'U_65160'}): 29240604, frozenset({'U_65160', 'R_65160'}): 25044554}
+PATHS THROUGH "N" AT R=5: {frozenset({'U_1238049', 'R_1238049'}): 762964528, frozenset({'D_1238049', 'U_1238049'}): 890622080, frozenset({'D_1238049', 'R_1238049'}): 827226082}
+PATHS THROUGH "N" AT R=6: {frozenset({'R_23522940', 'U_23522940'}): 23235539682, frozenset({'R_23522940', 'D_23522940'}): 25193648582, frozenset({'U_23522940', 'D_23522940'}): 27124265364}
+PATHS THROUGH "N" AT R=7: {frozenset({'U_446935869', 'R_446935869'}): 707666663746, frozenset({'U_446935869', 'D_446935869'}): 826095857502, frozenset({'R_446935869', 'D_446935869'}): 767304220906}
+PATHS THROUGH "N" AT R=8: {frozenset({'R_8491781520', 'U_8491781520'}): 21552768541134, frozenset({'R_8491781520', 'D_8491781520'}): 23369118183612, frozenset({'U_8491781520', 'D_8491781520'}): 25159667324450}
+PATHS THROUGH "N" AT R=9: {frozenset({'D_161343848889', 'R_161343848889'}): 711732718448566, frozenset({'D_161343848889', 'U_161343848889'}): 766265871606664, frozenset({'R_161343848889', 'U_161343848889'}): 656413899496504}
+---
+PATHS THROUGH "C" AT R=0: {frozenset({'R_0', 'D_0'}): 42}
+PATHS THROUGH "C" AT R=1: {frozenset({'R_9', 'D_9'}): 938}
+PATHS THROUGH "C" AT R=2: {frozenset({'R_180', 'D_180'}): 28670}
+PATHS THROUGH "C" AT R=3: {frozenset({'R_3429', 'D_3429'}): 873754}
+PATHS THROUGH "C" AT R=4: {frozenset({'D_65160', 'R_65160'}): 26601038}
+PATHS THROUGH "C" AT R=5: {frozenset({'D_1238049', 'R_1238049'}): 810045790}
+PATHS THROUGH "C" AT R=6: {frozenset({'R_23522940', 'D_23522940'}): 24671150188}
+PATHS THROUGH "C" AT R=7: {frozenset({'R_446935869', 'D_446935869'}): 751383972054}
+PATHS THROUGH "C" AT R=8: {frozenset({'R_8491781520', 'D_8491781520'}): 22884227771492}
+PATHS THROUGH "C" AT R=9: {frozenset({'D_161343848889', 'R_161343848889'}): 696965084059564}
+---
+PATHS THROUGH "D" AT R=0: {}
+PATHS THROUGH "D" AT R=1: {}
+PATHS THROUGH "D" AT R=2: {}
+PATHS THROUGH "D" AT R=3: {}
+PATHS THROUGH "D" AT R=4: {}
+PATHS THROUGH "D" AT R=5: {}
+PATHS THROUGH "D" AT R=6: {}
+PATHS THROUGH "D" AT R=7: {}
+PATHS THROUGH "D" AT R=8: {}
+PATHS THROUGH "D" AT R=9: {}
+---
+PATHS THROUGH "s" AT R=0: {frozenset({'R_0', 'L_0'}): 42}
+PATHS THROUGH "s" AT R=1: {frozenset({'R_9', 'L_9'}): 938}
+PATHS THROUGH "s" AT R=2: {frozenset({'R_180', 'L_180'}): 29094}
+PATHS THROUGH "s" AT R=3: {frozenset({'R_3429', 'L_3429'}): 885024}
+PATHS THROUGH "s" AT R=4: {frozenset({'L_65160', 'R_65160'}): 26982218}
+PATHS THROUGH "s" AT R=5: {frozenset({'L_1238049', 'R_1238049'}): 821871198}
+PATHS THROUGH "s" AT R=6: {frozenset({'L_23522940', 'R_23522940'}): 25031726924}
+PATHS THROUGH "s" AT R=7: {frozenset({'L_446935869', 'R_446935869'}): 762371637592}
+PATHS THROUGH "s" AT R=8: {frozenset({'R_8491781520', 'L_8491781520'}): 23218921120670}
+PATHS THROUGH "s" AT R=9: {frozenset({'R_161343848889', 'L_161343848889'}): 707158644266638}
+---
+PATHS THROUGH "k" AT R=0: {frozenset({'U_0', 'L_0'}): 26, frozenset({'R_0', 'U_0'}): 26, frozenset({'D_0', 'U_0'}): 30, frozenset({'D_0', 'L_0'}): 34, frozenset({'R_0', 'D_0'}): 42, frozenset({'R_0', 'L_0'}): 38}
+PATHS THROUGH "k" AT R=1: {frozenset({'U_9', 'R_9'}): 904, frozenset({'U_9', 'L_9'}): 950, frozenset({'U_9', 'D_9'}): 1180, frozenset({'R_9', 'L_9'}): 872, frozenset({'R_9', 'D_9'}): 1102, frozenset({'D_9', 'L_9'}): 1032}
+PATHS THROUGH "k" AT R=2: {frozenset({'R_180', 'L_180'}): 26886, frozenset({'R_180', 'U_180'}): 27600, frozenset({'R_180', 'D_180'}): 33116, frozenset({'L_180', 'U_180'}): 28472, frozenset({'L_180', 'D_180'}): 30268, frozenset({'U_180', 'D_180'}): 34702}
+PATHS THROUGH "k" AT R=3: {frozenset({'R_3429', 'L_3429'}): 821126, frozenset({'R_3429', 'U_3429'}): 841798, frozenset({'R_3429', 'D_3429'}): 1010838, frozenset({'D_3429', 'L_3429'}): 929438, frozenset({'D_3429', 'U_3429'}): 1058168, frozenset({'L_3429', 'U_3429'}): 868456}
+PATHS THROUGH "k" AT R=4: {frozenset({'D_65160', 'L_65160'}): 28267616, frozenset({'D_65160', 'R_65160'}): 30762854, frozenset({'D_65160', 'U_65160'}): 32220340, frozenset({'U_65160', 'R_65160'}): 25642600, frozenset({'U_65160', 'L_65160'}): 26459272, frozenset({'L_65160', 'R_65160'}): 25001786}
+PATHS THROUGH "k" AT R=5: {frozenset({'L_1238049', 'R_1238049'}): 761471678, frozenset({'L_1238049', 'U_1238049'}): 805912004, frozenset({'L_1238049', 'D_1238049'}): 860829646, frozenset({'U_1238049', 'R_1238049'}): 781199806, frozenset({'D_1238049', 'U_1238049'}): 981368204, frozenset({'D_1238049', 'R_1238049'}): 936927878}
+PATHS THROUGH "k" AT R=6: {frozenset({'L_23522940', 'R_23522940'}): 23192350864, frozenset({'L_23522940', 'U_23522940'}): 24544934180, frozenset({'L_23522940', 'D_23522940'}): 26218245046, frozenset({'R_23522940', 'U_23522940'}): 23791105966, frozenset({'R_23522940', 'D_23522940'}): 28535703090, frozenset({'U_23522940', 'D_23522940'}): 29888286406}
+PATHS THROUGH "k" AT R=7: {frozenset({'L_446935869', 'R_446935869'}): 706352111730, frozenset({'L_446935869', 'U_446935869'}): 747541484422, frozenset({'L_446935869', 'D_446935869'}): 798503503532, frozenset({'U_446935869', 'R_446935869'}): 724582698376, frozenset({'U_446935869', 'D_446935869'}): 910272292628, frozenset({'R_446935869', 'D_446935869'}): 869082919936}
+PATHS THROUGH "k" AT R=8: {frozenset({'R_8491781520', 'L_8491781520'}): 21512774121396, frozenset({'R_8491781520', 'U_8491781520'}): 22067996277448, frozenset({'R_8491781520', 'D_8491781520'}): 26468908648346, frozenset({'U_8491781520', 'L_8491781520'}): 22767261490402, frozenset({'U_8491781520', 'D_8491781520'}): 27723396017352, frozenset({'L_8491781520', 'D_8491781520'}): 24319350084890}
+PATHS THROUGH "k" AT R=9: {frozenset({'D_161343848889', 'L_161343848889'}): 740673109808310, frozenset({'D_161343848889', 'R_161343848889'}): 806140430386918, frozenset({'D_161343848889', 'U_161343848889'}): 844347132362246, frozenset({'R_161343848889', 'L_161343848889'}): 655195864397518, frozenset({'R_161343848889', 'U_161343848889'}): 672105705581516, frozenset({'L_161343848889', 'U_161343848889'}): 693402566372846}
+---
+PATHS THROUGH "f" AT R=0: {frozenset({'D_0', 'L_0'}): 26, frozenset({'R_0', 'D_0'}): 30, frozenset({'R_0', 'L_0'}): 26}
+PATHS THROUGH "f" AT R=1: {frozenset({'R_9', 'L_9'}): 832, frozenset({'R_9', 'D_9'}): 1264, frozenset({'D_9', 'L_9'}): 1158}
+PATHS THROUGH "f" AT R=2: {frozenset({'R_180', 'L_180'}): 26060, frozenset({'R_180', 'D_180'}): 37628, frozenset({'L_180', 'D_180'}): 35642}
+PATHS THROUGH "f" AT R=3: {frozenset({'R_3429', 'L_3429'}): 784808, frozenset({'R_3429', 'D_3429'}): 1142282, frozenset({'D_3429', 'L_3429'}): 1087744}
+PATHS THROUGH "f" AT R=4: {frozenset({'D_65160', 'L_65160'}): 33133372, frozenset({'D_65160', 'R_65160'}): 34811472, frozenset({'L_65160', 'R_65160'}): 23946852}
+PATHS THROUGH "f" AT R=5: {frozenset({'L_1238049', 'R_1238049'}): 729287948, frozenset({'L_1238049', 'D_1238049'}): 1008975412, frozenset({'D_1238049', 'R_1238049'}): 1060205950}
+PATHS THROUGH "f" AT R=6: {frozenset({'L_23522940', 'R_23522940'}): 22212202842, frozenset({'L_23522940', 'D_23522940'}): 30730188552, frozenset({'R_23522940', 'D_23522940'}): 32289791374}
+PATHS THROUGH "f" AT R=7: {frozenset({'L_446935869', 'R_446935869'}): 676500939866, frozenset({'L_446935869', 'D_446935869'}): 935919149926, frozenset({'R_446935869', 'D_446935869'}): 983420828354}
+PATHS THROUGH "f" AT R=8: {frozenset({'R_8491781520', 'L_8491781520'}): 20603620607814, frozenset({'R_8491781520', 'D_8491781520'}): 29951217697474, frozenset({'L_8491781520', 'D_8491781520'}): 28504513834476}
+PATHS THROUGH "f" AT R=9: {frozenset({'D_161343848889', 'L_161343848889'}): 868136925455700, frozenset({'D_161343848889', 'R_161343848889'}): 912198036594974, frozenset({'R_161343848889', 'L_161343848889'}): 627506666367676}
+---
+PATHS THROUGH "j" AT R=0: {frozenset({'D_0', 'U_0'}): 38}
+PATHS THROUGH "j" AT R=1: {frozenset({'U_9', 'D_9'}): 1012}
+PATHS THROUGH "j" AT R=2: {frozenset({'U_180', 'D_180'}): 30852}
+PATHS THROUGH "j" AT R=3: {frozenset({'D_3429', 'U_3429'}): 941418}
+PATHS THROUGH "j" AT R=4: {frozenset({'D_65160', 'U_65160'}): 28701732}
+PATHS THROUGH "j" AT R=5: {frozenset({'D_1238049', 'U_1238049'}): 873969748}
+PATHS THROUGH "j" AT R=6: {frozenset({'U_23522940', 'D_23522940'}): 26617712862}
+PATHS THROUGH "j" AT R=7: {frozenset({'U_446935869', 'D_446935869'}): 810677216322}
+PATHS THROUGH "j" AT R=8: {frozenset({'U_8491781520', 'D_8491781520'}): 24690039059238}
+PATHS THROUGH "j" AT R=9: {frozenset({'D_161343848889', 'U_161343848889'}): 751962886305116}
+---
+PATHS THROUGH "R" AT R=0: {frozenset({'D_0', 'L_0'}): 30}
+PATHS THROUGH "R" AT R=1: {frozenset({'D_9', 'L_9'}): 1066}
+PATHS THROUGH "R" AT R=2: {frozenset({'L_180', 'D_180'}): 32440}
+PATHS THROUGH "R" AT R=3: {frozenset({'D_3429', 'L_3429'}): 992584}
+PATHS THROUGH "R" AT R=4: {frozenset({'D_65160', 'L_65160'}): 30253436}
+PATHS THROUGH "R" AT R=5: {frozenset({'L_1238049', 'D_1238049'}): 921314384}
+PATHS THROUGH "R" AT R=6: {frozenset({'L_23522940', 'D_23522940'}): 28059223396}
+PATHS THROUGH "R" AT R=7: {frozenset({'L_446935869', 'D_446935869'}): 854577882256}
+PATHS THROUGH "R" AT R=8: {frozenset({'L_8491781520', 'D_8491781520'}): 26027156943004}
+PATHS THROUGH "R" AT R=9: {frozenset({'D_161343848889', 'L_161343848889'}): 792686162864604}
+---
+PATHS THROUGH "Q" AT R=0: {frozenset({'R_0', 'U_0'}): 34}
+PATHS THROUGH "Q" AT R=1: {frozenset({'U_9', 'R_9'}): 1102}
+PATHS THROUGH "Q" AT R=2: {frozenset({'R_180', 'U_180'}): 34048}
+PATHS THROUGH "Q" AT R=3: {frozenset({'R_3429', 'U_3429'}): 1033456}
+PATHS THROUGH "Q" AT R=4: {frozenset({'U_65160', 'R_65160'}): 31497080}
+PATHS THROUGH "Q" AT R=5: {frozenset({'U_1238049', 'R_1238049'}): 959298992}
+PATHS THROUGH "Q" AT R=6: {frozenset({'R_23522940', 'U_23522940'}): 29216411400}
+PATHS THROUGH "Q" AT R=7: {frozenset({'U_446935869', 'R_446935869'}): 889819190000}
+PATHS THROUGH "Q" AT R=8: {frozenset({'R_8491781520', 'U_8491781520'}): 27100455353268}
+PATHS THROUGH "Q" AT R=9: {frozenset({'R_161343848889', 'U_161343848889'}): 825374686889864}
+---
+PATHS THROUGH "9" AT R=0: {frozenset({'R_0', 'U_0'}): 34}
+PATHS THROUGH "9" AT R=1: {frozenset({'U_9', 'R_9'}): 1138}
+PATHS THROUGH "9" AT R=2: {frozenset({'R_180', 'U_180'}): 33704}
+PATHS THROUGH "9" AT R=3: {frozenset({'R_3429', 'U_3429'}): 1029220}
+PATHS THROUGH "9" AT R=4: {frozenset({'U_65160', 'R_65160'}): 31347106}
+PATHS THROUGH "9" AT R=5: {frozenset({'U_1238049', 'R_1238049'}): 954574788}
+PATHS THROUGH "9" AT R=6: {frozenset({'R_23522940', 'U_23522940'}): 29072805890}
+PATHS THROUGH "9" AT R=7: {frozenset({'U_446935869', 'R_446935869'}): 885437199186}
+PATHS THROUGH "9" AT R=8: {frozenset({'R_8491781520', 'U_8491781520'}): 26967013991074}
+PATHS THROUGH "9" AT R=9: {frozenset({'R_161343848889', 'U_161343848889'}): 821310656511216}
+---
+PATHS THROUGH "S" AT R=0: {frozenset({'R_0', 'U_0'}): 30, frozenset({'D_0', 'U_0'}): 30, frozenset({'R_0', 'D_0'}): 30}
+PATHS THROUGH "S" AT R=1: {frozenset({'U_9', 'D_9'}): 966, frozenset({'U_9', 'R_9'}): 1110, frozenset({'R_9', 'D_9'}): 904}
+PATHS THROUGH "S" AT R=2: {frozenset({'R_180', 'D_180'}): 26488, frozenset({'R_180', 'U_180'}): 32946, frozenset({'U_180', 'D_180'}): 28996}
+PATHS THROUGH "S" AT R=3: {frozenset({'R_3429', 'D_3429'}): 804934, frozenset({'R_3429', 'U_3429'}): 1001640, frozenset({'D_3429', 'U_3429'}): 883294}
+PATHS THROUGH "S" AT R=4: {frozenset({'D_65160', 'R_65160'}): 24534852, frozenset({'D_65160', 'U_65160'}): 26888628, frozenset({'U_65160', 'R_65160'}): 30490278}
+PATHS THROUGH "S" AT R=5: {frozenset({'D_1238049', 'U_1238049'}): 818702382, frozenset({'U_1238049', 'R_1238049'}): 928507282, frozenset({'D_1238049', 'R_1238049'}): 747177284}
+PATHS THROUGH "S" AT R=6: {frozenset({'R_23522940', 'D_23522940'}): 22756425762, frozenset({'R_23522940', 'U_23522940'}): 28280065268, frozenset({'U_23522940', 'D_23522940'}): 24934858860}
+PATHS THROUGH "S" AT R=7: {frozenset({'U_446935869', 'D_446935869'}): 759419372670, frozenset({'U_446935869', 'R_446935869'}): 861301148156, frozenset({'R_446935869', 'D_446935869'}): 693071509418}
+PATHS THROUGH "S" AT R=8: {frozenset({'R_8491781520', 'D_8491781520'}): 21108280369958, frozenset({'R_8491781520', 'U_8491781520'}): 26231880894464, frozenset({'U_8491781520', 'D_8491781520'}): 23128944646788}
+PATHS THROUGH "S" AT R=9: {frozenset({'D_161343848889', 'R_161343848889'}): 642876472173030, frozenset({'D_161343848889', 'U_161343848889'}): 704417876429206, frozenset({'R_161343848889', 'U_161343848889'}): 798921532116540}
+---
+PATHS THROUGH "M" AT R=0: {}
+PATHS THROUGH "M" AT R=1: {}
+PATHS THROUGH "M" AT R=2: {}
+PATHS THROUGH "M" AT R=3: {}
+PATHS THROUGH "M" AT R=4: {}
+PATHS THROUGH "M" AT R=5: {}
+PATHS THROUGH "M" AT R=6: {}
+PATHS THROUGH "M" AT R=7: {}
+PATHS THROUGH "M" AT R=8: {}
+PATHS THROUGH "M" AT R=9: {}
+---
+PATHS THROUGH "g" AT R=0: {frozenset({'R_0', 'U_0'}): 34}
+PATHS THROUGH "g" AT R=1: {frozenset({'U_9', 'R_9'}): 986}
+PATHS THROUGH "g" AT R=2: {frozenset({'R_180', 'U_180'}): 29416}
+PATHS THROUGH "g" AT R=3: {frozenset({'R_3429', 'U_3429'}): 895430}
+PATHS THROUGH "g" AT R=4: {frozenset({'U_65160', 'R_65160'}): 27327880}
+PATHS THROUGH "g" AT R=5: {frozenset({'U_1238049', 'R_1238049'}): 832060666}
+PATHS THROUGH "g" AT R=6: {frozenset({'R_23522940', 'U_23522940'}): 25341150832}
+PATHS THROUGH "g" AT R=7: {frozenset({'U_446935869', 'R_446935869'}): 771792773064}
+PATHS THROUGH "g" AT R=8: {frozenset({'R_8491781520', 'U_8491781520'}): 23505834445050}
+PATHS THROUGH "g" AT R=9: {frozenset({'R_161343848889', 'U_161343848889'}): 715896427605400}
+---
+PATHS THROUGH "K" AT R=0: {frozenset({'D_0', 'U_0'}): 30}
+PATHS THROUGH "K" AT R=1: {frozenset({'U_9', 'D_9'}): 1028}
+PATHS THROUGH "K" AT R=2: {frozenset({'U_180', 'D_180'}): 30506}
+PATHS THROUGH "K" AT R=3: {frozenset({'D_3429', 'U_3429'}): 926432}
+PATHS THROUGH "K" AT R=4: {frozenset({'D_65160', 'U_65160'}): 28205704}
+PATHS THROUGH "K" AT R=5: {frozenset({'D_1238049', 'U_1238049'}): 859020414}
+PATHS THROUGH "K" AT R=6: {frozenset({'U_23522940', 'D_23522940'}): 26162262282}
+PATHS THROUGH "K" AT R=7: {frozenset({'U_446935869', 'D_446935869'}): 796800037938}
+PATHS THROUGH "K" AT R=8: {frozenset({'U_8491781520', 'D_8491781520'}): 24267407032394}
+PATHS THROUGH "K" AT R=9: {frozenset({'D_161343848889', 'U_161343848889'}): 739091045451614}
+---
+PATHS THROUGH "T" AT R=0: {frozenset({'R_0', 'L_0'}): 30}
+PATHS THROUGH "T" AT R=1: {frozenset({'R_9', 'L_9'}): 1286}
+PATHS THROUGH "T" AT R=2: {frozenset({'R_180', 'L_180'}): 39836}
+PATHS THROUGH "T" AT R=3: {frozenset({'R_3429', 'L_3429'}): 1214662}
+PATHS THROUGH "T" AT R=4: {frozenset({'L_65160', 'R_65160'}): 36976478}
+PATHS THROUGH "T" AT R=5: {frozenset({'L_1238049', 'R_1238049'}): 1126266400}
+PATHS THROUGH "T" AT R=6: {frozenset({'L_23522940', 'R_23522940'}): 34301298364}
+PATHS THROUGH "T" AT R=7: {frozenset({'L_446935869', 'R_446935869'}): 1044687869646}
+PATHS THROUGH "T" AT R=8: {frozenset({'R_8491781520', 'L_8491781520'}): 31817135416880}
+PATHS THROUGH "T" AT R=9: {frozenset({'R_161343848889', 'L_161343848889'}): 969026638395306}
+---
+PATHS THROUGH "B" AT R=0: {frozenset({'D_0', 'U_0'}): 26, frozenset({'R_0', 'U_0'}): 38, frozenset({'R_0', 'D_0'}): 34}
+PATHS THROUGH "B" AT R=1: {frozenset({'U_9', 'D_9'}): 860, frozenset({'U_9', 'R_9'}): 930, frozenset({'R_9', 'D_9'}): 876}
+PATHS THROUGH "B" AT R=2: {frozenset({'R_180', 'D_180'}): 28026, frozenset({'R_180', 'U_180'}): 30398, frozenset({'U_180', 'D_180'}): 27786}
+PATHS THROUGH "B" AT R=3: {frozenset({'R_3429', 'D_3429'}): 852572, frozenset({'R_3429', 'U_3429'}): 920672, frozenset({'D_3429', 'U_3429'}): 848898}
+PATHS THROUGH "B" AT R=4: {frozenset({'D_65160', 'U_65160'}): 25805022, frozenset({'D_65160', 'R_65160'}): 25959600, frozenset({'U_65160', 'R_65160'}): 28031068}
+PATHS THROUGH "B" AT R=5: {frozenset({'D_1238049', 'U_1238049'}): 785766758, frozenset({'U_1238049', 'R_1238049'}): 853547992, frozenset({'D_1238049', 'R_1238049'}): 790428324}
+PATHS THROUGH "B" AT R=6: {frozenset({'R_23522940', 'D_23522940'}): 24074306826, frozenset({'R_23522940', 'U_23522940'}): 25997462172, frozenset({'U_23522940', 'D_23522940'}): 23932092966}
+PATHS THROUGH "B" AT R=7: {frozenset({'U_446935869', 'D_446935869'}): 728877880608, frozenset({'U_446935869', 'R_446935869'}): 791776436872, frozenset({'R_446935869', 'D_446935869'}): 733205167062}
+PATHS THROUGH "B" AT R=8: {frozenset({'R_8491781520', 'D_8491781520'}): 22330599047028, frozenset({'R_8491781520', 'U_8491781520'}): 24114456807326, frozenset({'U_8491781520', 'D_8491781520'}): 22198745669050}
+PATHS THROUGH "B" AT R=9: {frozenset({'D_161343848889', 'U_161343848889'}): 676087781205932, frozenset({'D_161343848889', 'R_161343848889'}): 680103573507166, frozenset({'R_161343848889', 'U_161343848889'}): 734432968836016}
+---
+PATHS THROUGH "q" AT R=0: {frozenset({'D_0', 'U_0'}): 30}
+PATHS THROUGH "q" AT R=1: {frozenset({'U_9', 'D_9'}): 1048}
+PATHS THROUGH "q" AT R=2: {frozenset({'U_180', 'D_180'}): 31652}
+PATHS THROUGH "q" AT R=3: {frozenset({'D_3429', 'U_3429'}): 955204}
+PATHS THROUGH "q" AT R=4: {frozenset({'D_65160', 'U_65160'}): 29125274}
+PATHS THROUGH "q" AT R=5: {frozenset({'D_1238049', 'U_1238049'}): 886989780}
+PATHS THROUGH "q" AT R=6: {frozenset({'U_23522940', 'D_23522940'}): 27012852170}
+PATHS THROUGH "q" AT R=7: {frozenset({'U_446935869', 'D_446935869'}): 822710354740}
+PATHS THROUGH "q" AT R=8: {frozenset({'U_8491781520', 'D_8491781520'}): 25056554539146}
+PATHS THROUGH "q" AT R=9: {frozenset({'D_161343848889', 'U_161343848889'}): 763125269899760}
+---
+PATHS THROUGH "h" AT R=0: {frozenset({'D_0', 'L_0'}): 42}
+PATHS THROUGH "h" AT R=1: {frozenset({'D_9', 'L_9'}): 930}
+PATHS THROUGH "h" AT R=2: {frozenset({'L_180', 'D_180'}): 29112}
+PATHS THROUGH "h" AT R=3: {frozenset({'D_3429', 'L_3429'}): 890882}
+PATHS THROUGH "h" AT R=4: {frozenset({'D_65160', 'L_65160'}): 27118458}
+PATHS THROUGH "h" AT R=5: {frozenset({'L_1238049', 'D_1238049'}): 825935696}
+PATHS THROUGH "h" AT R=6: {frozenset({'L_23522940', 'D_23522940'}): 25154222258}
+PATHS THROUGH "h" AT R=7: {frozenset({'L_446935869', 'D_446935869'}): 766100382968}
+PATHS THROUGH "h" AT R=8: {frozenset({'L_8491781520', 'D_8491781520'}): 23332465561732}
+PATHS THROUGH "h" AT R=9: {frozenset({'D_161343848889', 'L_161343848889'}): 710616481210386}
+---
+PATHS THROUGH "b" AT R=0: {}
+PATHS THROUGH "b" AT R=1: {}
+PATHS THROUGH "b" AT R=2: {}
+PATHS THROUGH "b" AT R=3: {}
+PATHS THROUGH "b" AT R=4: {}
+PATHS THROUGH "b" AT R=5: {}
+PATHS THROUGH "b" AT R=6: {}
+PATHS THROUGH "b" AT R=7: {}
+PATHS THROUGH "b" AT R=8: {}
+PATHS THROUGH "b" AT R=9: {}
+---
+PATHS THROUGH "r" AT R=0: {frozenset({'U_0', 'L_0'}): 30, frozenset({'R_0', 'U_0'}): 30, frozenset({'R_0', 'L_0'}): 30}
+PATHS THROUGH "r" AT R=1: {frozenset({'U_9', 'L_9'}): 884, frozenset({'U_9', 'R_9'}): 1078, frozenset({'R_9', 'L_9'}): 1002}
+PATHS THROUGH "r" AT R=2: {frozenset({'R_180', 'L_180'}): 27722, frozenset({'R_180', 'U_180'}): 31454, frozenset({'L_180', 'U_180'}): 26026}
+PATHS THROUGH "r" AT R=3: {frozenset({'R_3429', 'L_3429'}): 848984, frozenset({'R_3429', 'U_3429'}): 957454, frozenset({'L_3429', 'U_3429'}): 792918}
+PATHS THROUGH "r" AT R=4: {frozenset({'U_65160', 'L_65160'}): 24158226, frozenset({'U_65160', 'R_65160'}): 29165894, frozenset({'L_65160', 'R_65160'}): 25878418}
+PATHS THROUGH "r" AT R=5: {frozenset({'L_1238049', 'U_1238049'}): 735718886, frozenset({'L_1238049', 'R_1238049'}): 788328876, frozenset({'U_1238049', 'R_1238049'}): 888402134}
+PATHS THROUGH "r" AT R=6: {frozenset({'L_23522940', 'U_23522940'}): 22406569776, frozenset({'L_23522940', 'R_23522940'}): 24008736640, frozenset({'R_23522940', 'U_23522940'}): 27056594170}
+PATHS THROUGH "r" AT R=7: {frozenset({'L_446935869', 'U_446935869'}): 682414119024, frozenset({'L_446935869', 'R_446935869'}): 731212204396, frozenset({'U_446935869', 'R_446935869'}): 824034049264}
+PATHS THROUGH "r" AT R=8: {frozenset({'R_8491781520', 'L_8491781520'}): 22269908589472, frozenset({'R_8491781520', 'U_8491781520'}): 25096888953500, frozenset({'U_8491781520', 'L_8491781520'}): 20783676974110}
+PATHS THROUGH "r" AT R=9: {frozenset({'R_161343848889', 'L_161343848889'}): 678255294790140, frozenset({'R_161343848889', 'U_161343848889'}): 764353870151396, frozenset({'L_161343848889', 'U_161343848889'}): 632990222103468}
+---
+PATHS THROUGH "2" AT R=0: {frozenset({'U_0', 'L_0'}): 30}
+PATHS THROUGH "2" AT R=1: {frozenset({'U_9', 'L_9'}): 964}
+PATHS THROUGH "2" AT R=2: {frozenset({'L_180', 'U_180'}): 30640}
+PATHS THROUGH "2" AT R=3: {frozenset({'L_3429', 'U_3429'}): 933564}
+PATHS THROUGH "2" AT R=4: {frozenset({'U_65160', 'L_65160'}): 28437512}
+PATHS THROUGH "2" AT R=5: {frozenset({'L_1238049', 'U_1238049'}): 866046738}
+PATHS THROUGH "2" AT R=6: {frozenset({'L_23522940', 'U_23522940'}): 26377214788}
+PATHS THROUGH "2" AT R=7: {frozenset({'L_446935869', 'U_446935869'}): 803345275084}
+PATHS THROUGH "2" AT R=8: {frozenset({'U_8491781520', 'L_8491781520'}): 24466728811428}
+PATHS THROUGH "2" AT R=9: {frozenset({'L_161343848889', 'U_161343848889'}): 745161697060276}
+---
+PATHS THROUGH "n" AT R=0: {frozenset({'D_0', 'L_0'}): 26, frozenset({'R_0', 'D_0'}): 30, frozenset({'R_0', 'L_0'}): 34}
+PATHS THROUGH "n" AT R=1: {frozenset({'R_9', 'L_9'}): 868, frozenset({'R_9', 'D_9'}): 934, frozenset({'D_9', 'L_9'}): 864}
+PATHS THROUGH "n" AT R=2: {frozenset({'R_180', 'L_180'}): 27818, frozenset({'R_180', 'D_180'}): 29584, frozenset({'L_180', 'D_180'}): 27402}
+PATHS THROUGH "n" AT R=3: {frozenset({'R_3429', 'L_3429'}): 840630, frozenset({'R_3429', 'D_3429'}): 899840, frozenset({'D_3429', 'L_3429'}): 836916}
+PATHS THROUGH "n" AT R=4: {frozenset({'D_65160', 'L_65160'}): 25470090, frozenset({'D_65160', 'R_65160'}): 27414356, frozenset({'L_65160', 'R_65160'}): 25630106}
+PATHS THROUGH "n" AT R=5: {frozenset({'L_1238049', 'D_1238049'}): 775604416, frozenset({'L_1238049', 'R_1238049'}): 780413550, frozenset({'D_1238049', 'R_1238049'}): 834769072}
+PATHS THROUGH "n" AT R=6: {frozenset({'L_23522940', 'D_23522940'}): 23622108270, frozenset({'L_23522940', 'R_23522940'}): 23769186312, frozenset({'R_23522940', 'D_23522940'}): 25424003918}
+PATHS THROUGH "n" AT R=7: {frozenset({'L_446935869', 'D_446935869'}): 719439222432, frozenset({'L_446935869', 'R_446935869'}): 723914987584, frozenset({'R_446935869', 'D_446935869'}): 774315369450}
+PATHS THROUGH "n" AT R=8: {frozenset({'R_8491781520', 'L_8491781520'}): 22047653025170, frozenset({'R_8491781520', 'D_8491781520'}): 23582650439086, frozenset({'L_8491781520', 'D_8491781520'}): 21911322411428}
+PATHS THROUGH "n" AT R=9: {frozenset({'D_161343848889', 'L_161343848889'}): 667333844426726, frozenset({'D_161343848889', 'R_161343848889'}): 718236116237308, frozenset({'R_161343848889', 'L_161343848889'}): 671486214196828}
+---
+PATHS THROUGH "F" AT R=0: {frozenset({'D_0', 'U_0'}): 34, frozenset({'U_0', 'L_0'}): 38, frozenset({'D_0', 'L_0'}): 26}
+PATHS THROUGH "F" AT R=1: {frozenset({'U_9', 'L_9'}): 974, frozenset({'U_9', 'D_9'}): 1036, frozenset({'D_9', 'L_9'}): 946}
+PATHS THROUGH "F" AT R=2: {frozenset({'L_180', 'U_180'}): 29400, frozenset({'L_180', 'D_180'}): 29606, frozenset({'U_180', 'D_180'}): 31376}
+PATHS THROUGH "F" AT R=3: {frozenset({'D_3429', 'L_3429'}): 893612, frozenset({'D_3429', 'U_3429'}): 946070, frozenset({'L_3429', 'U_3429'}): 886122}
+PATHS THROUGH "F" AT R=4: {frozenset({'D_65160', 'L_65160'}): 27202198, frozenset({'D_65160', 'U_65160'}): 28798260, frozenset({'U_65160', 'L_65160'}): 27024244}
+PATHS THROUGH "F" AT R=5: {frozenset({'L_1238049', 'U_1238049'}): 822978772, frozenset({'L_1238049', 'D_1238049'}): 828467912, frozenset({'D_1238049', 'U_1238049'}): 877169428}
+PATHS THROUGH "F" AT R=6: {frozenset({'L_23522940', 'U_23522940'}): 25066010614, frozenset({'L_23522940', 'D_23522940'}): 25233359256, frozenset({'U_23522940', 'D_23522940'}): 26716192364}
+PATHS THROUGH "F" AT R=7: {frozenset({'L_446935869', 'U_446935869'}): 763408673428, frozenset({'L_446935869', 'D_446935869'}): 768506143058, frozenset({'U_446935869', 'D_446935869'}): 813667355090}
+PATHS THROUGH "F" AT R=8: {frozenset({'U_8491781520', 'L_8491781520'}): 23250447704828, frozenset({'U_8491781520', 'D_8491781520'}): 24781142552930, frozenset({'L_8491781520', 'D_8491781520'}): 23405725229560}
+PATHS THROUGH "F" AT R=9: {frozenset({'D_161343848889', 'L_161343848889'}): 712847684336344, frozenset({'D_161343848889', 'U_161343848889'}): 754737495483432, frozenset({'L_161343848889', 'U_161343848889'}): 708118687968300}
+---
+PATHS THROUGH "H" AT R=0: {frozenset({'U_0', 'L_0'}): 26, frozenset({'D_0', 'U_0'}): 34, frozenset({'D_0', 'L_0'}): 26}
+PATHS THROUGH "H" AT R=1: {frozenset({'U_9', 'L_9'}): 1012, frozenset({'U_9', 'D_9'}): 1028, frozenset({'D_9', 'L_9'}): 916}
+PATHS THROUGH "H" AT R=2: {frozenset({'L_180', 'D_180'}): 26550, frozenset({'L_180', 'U_180'}): 30562, frozenset({'U_180', 'D_180'}): 31400}
+PATHS THROUGH "H" AT R=3: {frozenset({'D_3429', 'L_3429'}): 811726, frozenset({'D_3429', 'U_3429'}): 957380, frozenset({'L_3429', 'U_3429'}): 938158}
+PATHS THROUGH "H" AT R=4: {frozenset({'D_65160', 'L_65160'}): 24650616, frozenset({'D_65160', 'U_65160'}): 29109154, frozenset({'U_65160', 'L_65160'}): 28514994}
+PATHS THROUGH "H" AT R=5: {frozenset({'L_1238049', 'D_1238049'}): 751091082, frozenset({'L_1238049', 'U_1238049'}): 868484492, frozenset({'D_1238049', 'U_1238049'}): 886659376}
+PATHS THROUGH "H" AT R=6: {frozenset({'L_23522940', 'D_23522940'}): 22875009992, frozenset({'L_23522940', 'U_23522940'}): 26450777098, frozenset({'U_23522940', 'D_23522940'}): 27004847778}
+PATHS THROUGH "H" AT R=7: {frozenset({'L_446935869', 'D_446935869'}): 696688160508, frozenset({'L_446935869', 'U_446935869'}): 805596331610, frozenset({'U_446935869', 'D_446935869'}): 822456670160}
+PATHS THROUGH "H" AT R=8: {frozenset({'U_8491781520', 'L_8491781520'}): 24535329229272, frozenset({'U_8491781520', 'D_8491781520'}): 25048851364502, frozenset({'L_8491781520', 'D_8491781520'}): 21218426030486}
+PATHS THROUGH "H" AT R=9: {frozenset({'D_161343848889', 'L_161343848889'}): 646231040041446, frozenset({'D_161343848889', 'U_161343848889'}): 762890886445184, frozenset({'L_161343848889', 'U_161343848889'}): 747251243005960}
+---
+PATHS THROUGH "d" AT R=0: {frozenset({'R_0', 'D_0'}): 26, frozenset({'D_0', 'L_0'}): 34, frozenset({'R_0', 'L_0'}): 34}
+PATHS THROUGH "d" AT R=1: {frozenset({'R_9', 'D_9'}): 876, frozenset({'R_9', 'L_9'}): 906, frozenset({'D_9', 'L_9'}): 922}
+PATHS THROUGH "d" AT R=2: {frozenset({'R_180', 'D_180'}): 26700, frozenset({'R_180', 'L_180'}): 28136, frozenset({'L_180', 'D_180'}): 28388}
+PATHS THROUGH "d" AT R=3: {frozenset({'R_3429', 'D_3429'}): 808618, frozenset({'R_3429', 'L_3429'}): 852914, frozenset({'D_3429', 'L_3429'}): 860776}
+PATHS THROUGH "d" AT R=4: {frozenset({'D_65160', 'R_65160'}): 24629216, frozenset({'D_65160', 'L_65160'}): 26215250, frozenset({'L_65160', 'R_65160'}): 25989426}
+PATHS THROUGH "d" AT R=5: {frozenset({'L_1238049', 'R_1238049'}): 791809266, frozenset({'L_1238049', 'D_1238049'}): 798668910, frozenset({'D_1238049', 'R_1238049'}): 750362538}
+PATHS THROUGH "d" AT R=6: {frozenset({'L_23522940', 'R_23522940'}): 24114516552, frozenset({'L_23522940', 'D_23522940'}): 24323287382, frozenset({'R_23522940', 'D_23522940'}): 22851678014}
+PATHS THROUGH "d" AT R=7: {frozenset({'L_446935869', 'R_446935869'}): 734441942396, frozenset({'L_446935869', 'D_446935869'}): 740795789288, frozenset({'R_446935869', 'D_446935869'}): 695975161738}
+PATHS THROUGH "d" AT R=8: {frozenset({'R_8491781520', 'D_8491781520'}): 21196715999038, frozenset({'R_8491781520', 'L_8491781520'}): 22368261324814, frozenset({'L_8491781520', 'D_8491781520'}): 22561767961172}
+PATHS THROUGH "d" AT R=9: {frozenset({'D_161343848889', 'R_161343848889'}): 645569661402950, frozenset({'D_161343848889', 'L_161343848889'}): 687143788634972, frozenset({'R_161343848889', 'L_161343848889'}): 681250515094276}
+---
+PATHS THROUGH "J" AT R=0: {frozenset({'U_0', 'L_0'}): 30}
+PATHS THROUGH "J" AT R=1: {frozenset({'U_9', 'L_9'}): 1124}
+PATHS THROUGH "J" AT R=2: {frozenset({'L_180', 'U_180'}): 34506}
+PATHS THROUGH "J" AT R=3: {frozenset({'L_3429', 'U_3429'}): 1058568}
+PATHS THROUGH "J" AT R=4: {frozenset({'U_65160', 'L_65160'}): 32238696}
+PATHS THROUGH "J" AT R=5: {frozenset({'L_1238049', 'U_1238049'}): 981914404}
+PATHS THROUGH "J" AT R=6: {frozenset({'L_23522940', 'U_23522940'}): 29905362920}
+PATHS THROUGH "J" AT R=7: {frozenset({'L_446935869', 'U_446935869'}): 910802350318}
+PATHS THROUGH "J" AT R=8: {frozenset({'U_8491781520', 'L_8491781520'}): 27739513102040}
+PATHS THROUGH "J" AT R=9: {frozenset({'L_161343848889', 'U_161343848889'}): 844838219339842}
+---
+PATHS THROUGH "P" AT R=0: {frozenset({'U_0', 'L_0'}): 26, frozenset({'D_0', 'U_0'}): 30, frozenset({'D_0', 'L_0'}): 30}
+PATHS THROUGH "P" AT R=1: {frozenset({'U_9', 'D_9'}): 852, frozenset({'U_9', 'L_9'}): 892, frozenset({'D_9', 'L_9'}): 922}
+PATHS THROUGH "P" AT R=2: {frozenset({'L_180', 'U_180'}): 26912, frozenset({'L_180', 'D_180'}): 28604, frozenset({'U_180', 'D_180'}): 26310}
+PATHS THROUGH "P" AT R=3: {frozenset({'D_3429', 'U_3429'}): 800016, frozenset({'D_3429', 'L_3429'}): 873860, frozenset({'L_3429', 'U_3429'}): 818710}
+PATHS THROUGH "P" AT R=4: {frozenset({'D_65160', 'U_65160'}): 24384140, frozenset({'D_65160', 'L_65160'}): 26605674, frozenset({'U_65160', 'L_65160'}): 24966600}
+PATHS THROUGH "P" AT R=5: {frozenset({'L_1238049', 'U_1238049'}): 760440778, frozenset({'L_1238049', 'D_1238049'}): 810416368, frozenset({'D_1238049', 'U_1238049'}): 742703764}
+PATHS THROUGH "P" AT R=6: {frozenset({'L_23522940', 'U_23522940'}): 23159861838, frozenset({'L_23522940', 'D_23522940'}): 24681025564, frozenset({'U_23522940', 'D_23522940'}): 22619261582}
+PATHS THROUGH "P" AT R=7: {frozenset({'L_446935869', 'U_446935869'}): 705353070676, frozenset({'L_446935869', 'D_446935869'}): 751685512954, frozenset({'U_446935869', 'D_446935869'}): 688891186064}
+PATHS THROUGH "P" AT R=8: {frozenset({'U_8491781520', 'D_8491781520'}): 20980935226730, frozenset({'U_8491781520', 'L_8491781520'}): 21482318754630, frozenset({'L_8491781520', 'D_8491781520'}): 22893452502988}
+PATHS THROUGH "P" AT R=9: {frozenset({'D_161343848889', 'U_161343848889'}): 638997839021790, frozenset({'D_161343848889', 'L_161343848889'}): 697245683617330, frozenset({'L_161343848889', 'U_161343848889'}): 654268222462150}
+---
+PATHS THROUGH "V" AT R=0: {frozenset({'D_0', 'L_0'}): 30}
+PATHS THROUGH "V" AT R=1: {frozenset({'D_9', 'L_9'}): 988}
+PATHS THROUGH "V" AT R=2: {frozenset({'L_180', 'D_180'}): 31922}
+PATHS THROUGH "V" AT R=3: {frozenset({'D_3429', 'L_3429'}): 966564}
+PATHS THROUGH "V" AT R=4: {frozenset({'D_65160', 'L_65160'}): 29452060}
+PATHS THROUGH "V" AT R=5: {frozenset({'L_1238049', 'D_1238049'}): 897102918}
+PATHS THROUGH "V" AT R=6: {frozenset({'L_23522940', 'D_23522940'}): 27323152598}
+PATHS THROUGH "V" AT R=7: {frozenset({'L_446935869', 'D_446935869'}): 832157616510}
+PATHS THROUGH "V" AT R=8: {frozenset({'L_8491781520', 'D_8491781520'}): 25344277628150}
+PATHS THROUGH "V" AT R=9: {frozenset({'D_161343848889', 'L_161343848889'}): 771888837139370}
+---
+PATHS THROUGH "c" AT R=0: {frozenset({'U_0', 'L_0'}): 30, frozenset({'R_0', 'U_0'}): 34, frozenset({'D_0', 'U_0'}): 34, frozenset({'R_0', 'D_0'}): 26, frozenset({'D_0', 'L_0'}): 26, frozenset({'R_0', 'L_0'}): 26}
+PATHS THROUGH "c" AT R=1: {frozenset({'U_9', 'L_9'}): 994, frozenset({'U_9', 'D_9'}): 1110, frozenset({'U_9', 'R_9'}): 1152, frozenset({'R_9', 'D_9'}): 872, frozenset({'R_9', 'L_9'}): 1044, frozenset({'D_9', 'L_9'}): 1002}
+PATHS THROUGH "c" AT R=2: {frozenset({'R_180', 'D_180'}): 26462, frozenset({'R_180', 'L_180'}): 31440, frozenset({'R_180', 'U_180'}): 34868, frozenset({'L_180', 'D_180'}): 29418, frozenset({'L_180', 'U_180'}): 29566, frozenset({'U_180', 'D_180'}): 32846}
+PATHS THROUGH "c" AT R=3: {frozenset({'R_3429', 'D_3429'}): 806750, frozenset({'R_3429', 'L_3429'}): 957722, frozenset({'R_3429', 'U_3429'}): 1066822, frozenset({'D_3429', 'L_3429'}): 895470, frozenset({'D_3429', 'U_3429'}): 1004570, frozenset({'L_3429', 'U_3429'}): 900790}
+PATHS THROUGH "c" AT R=4: {frozenset({'D_65160', 'R_65160'}): 24537078, frozenset({'D_65160', 'L_65160'}): 27239930, frozenset({'D_65160', 'U_65160'}): 30585908, frozenset({'U_65160', 'L_65160'}): 27467704, frozenset({'U_65160', 'R_65160'}): 32535010, frozenset({'L_65160', 'R_65160'}): 29189032}
+PATHS THROUGH "c" AT R=5: {frozenset({'L_1238049', 'D_1238049'}): 829822164, frozenset({'L_1238049', 'U_1238049'}): 836548400, frozenset({'L_1238049', 'R_1238049'}): 889080570, frozenset({'D_1238049', 'U_1238049'}): 931667360, frozenset({'U_1238049', 'R_1238049'}): 990925766, frozenset({'D_1238049', 'R_1238049'}): 747644908}
+PATHS THROUGH "c" AT R=6: {frozenset({'L_23522940', 'D_23522940'}): 25273083532, frozenset({'L_23522940', 'U_23522940'}): 25477659708, frozenset({'L_23522940', 'R_23522940'}): 27078048304, frozenset({'R_23522940', 'D_23522940'}): 22769803068, frozenset({'R_23522940', 'U_23522940'}): 30179332542, frozenset({'U_23522940', 'D_23522940'}): 28374367770}
+PATHS THROUGH "c" AT R=7: {frozenset({'L_446935869', 'D_446935869'}): 769717673666, frozenset({'L_446935869', 'U_446935869'}): 775956213794, frozenset({'L_446935869', 'R_446935869'}): 824695533368, frozenset({'U_446935869', 'D_446935869'}): 864173248224, frozenset({'U_446935869', 'R_446935869'}): 919151107926, frozenset({'R_446935869', 'D_446935869'}): 693475693968}
+PATHS THROUGH "c" AT R=8: {frozenset({'R_8491781520', 'D_8491781520'}): 21120598363776, frozenset({'R_8491781520', 'L_8491781520'}): 25117030190184, frozenset({'R_8491781520', 'U_8491781520'}): 27993768908358, frozenset({'U_8491781520', 'L_8491781520'}): 23632634182584, frozenset({'U_8491781520', 'D_8491781520'}): 26319391030250, frozenset({'L_8491781520', 'D_8491781520'}): 23442652312076}
+PATHS THROUGH "c" AT R=9: {frozenset({'D_161343848889', 'R_161343848889'}): 643251449473988, frozenset({'D_161343848889', 'L_161343848889'}): 713972133416102, frozenset({'D_161343848889', 'U_161343848889'}): 801586387297150, frozenset({'R_161343848889', 'L_161343848889'}): 764967428861092, frozenset({'R_161343848889', 'U_161343848889'}): 852581682742140, frozenset({'L_161343848889', 'U_161343848889'}): 719758270918036}
+---
+        Total Runtime: 1.7565 seconds

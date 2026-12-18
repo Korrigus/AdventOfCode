@@ -184,13 +184,18 @@ def calculate_pathfinding_for_recursion_level(recursion_level: int):
                     valid_paths = sub_room.valid_paths_at_recursion_level[recursion_level-1]
                     # print(f'\tPATHS THROUGH "{sub_room.label}": {valid_paths}')
                     for door_pair in valid_paths:
-                        if any(door[0] == door_label for door in door_pair):
-                            a, b = door_pair
-                            door = a if a[0] == door_label else b
-                            label, idx = door.split('_')
-                            start_door = label + '_' + str(int(idx) + (i * int(math.pow(grid_size, recursion_level-1))))
-                            # print(f'\t\tADDING {start_door} TO SET DUE TO PATH: {sub_room.label} - {set(door_pair)}: {valid_paths[door_pair]}')
-                            starting_doors.add(start_door)
+                        for door in door_pair:
+                            if door[0] == door_label:
+                                label, idx = door.split('_')
+                                start_door = f"{label}_{int(idx) + (i * int(math.pow(grid_size, recursion_level - 1)))}"
+                                starting_doors.add(start_door)
+                        # if any(door[0] == door_label for door in door_pair):
+                        #     a, b = door_pair
+                        #     door = a if a[0] == door_label else b
+                        #     label, idx = door.split('_')
+                        #     start_door = label + '_' + str(int(idx) + (i * int(math.pow(grid_size, recursion_level-1))))
+                        #     # print(f'\t\tADDING {start_door} TO SET DUE TO PATH: {sub_room.label} - {set(door_pair)}: {valid_paths[door_pair]}')
+                        #     starting_doors.add(start_door)
                 # TODO Right edge of the grid
                 # TODO Top edge of the grid
                 # TODO Bottom edge of the grid
@@ -567,7 +572,7 @@ if __name__ == "__main__":
     #   Use this to verify recursion algorithm is working!
 
     # TODO Test with recursion level 1 + 2 to verify pathfiding is working as expected
-    desired_recursion_level = 8
+    desired_recursion_level = 9
     for i in range(1, desired_recursion_level+1):
         calculate_pathfinding_for_recursion_level(i)
         timer.checkpoint(f'Calculating R={i}')
